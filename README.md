@@ -96,46 +96,23 @@ commonplan/
 └── backend/                    # servidor (Node.js + TypeScript) — ainda por criar
 ```
 
-*Estrutura inicial; vai crescer com as páginas (`pages/`) e o backend.*
-
----
-
 ## 🧪 Como correr localmente
 
 ```bash
 cd frontend
 npm install        # só da primeira vez (ou quando alguém adicionar uma dependência)
-npm run dev        # abre em http://localhost:5173
+npm run dev        # abre em http://localhost:5173  (ele deve abrir uma janela no VS Code tb)
 ```
 
 Antes de fazer merge, confirmar também que compila sem erros:
-
 ```bash
 npm run build
 ```
 
-**Textos e idiomas:** não escrever texto diretamente nos componentes. Adicionar a chave em `src/translations/pt.ts` **e** em `src/translations/en.ts`, e usar:
-
-```tsx
-const { t } = useTheme()
-<h1>{t('app.subtitle')}</h1>
-```
-
-**Tema escuro:** usar as classes `dark:` do Tailwind (ex.: `bg-white dark:bg-gray-800`).
-
----
-
-## 🌿 Como trabalhar
+## 🌿 Deploy..
 
 1. O **GitHub Actions** compila e publica no Azure sozinho (1–2 minutos). O resultado aparece no separador **Actions** do repositório: ✅ verde = publicado, ❌ vermelho = falhou (o site continua com a versão anterior)
 2. ⚠️ **Tudo o que entra no `main` vai para o site.** Testar sempre localmente (`npm run dev` e `npm run build`) antes de fazer merge. Nunca fazer push diretamente para o `main`.
-
-| Área | Requisitos | Responsável |
-|---|---|---|
-| Editor 2D | RF-PR-05.1, RF-PR-07.1, RF-CE-10.1, RF-CE-10.2, RF-VI-14 | *a definir* |
-| Servidor, camadas e permissões | RF-CE-13.1, RF-UA-04 | *a definir* |
-| Notas e snapshots | RF-NT-29, RF-NT-30.1, RF-SV-26 | *a definir* |
-| Colisões, critérios de aceitação e apresentação | — | *a definir* |
 
 ---
 
