@@ -9,9 +9,48 @@ datasource db {
   provider = "postgresql"
 }
 
-// Modelo de teste, só para confirmar a ligação à base de dados.
-// Vai ser substituído pelos modelos do diagrama de classes.
-model Ping {
-  id        Int      @id @default(autoincrement())
-  createdAt DateTime @default(now())
+// ---------- Enums ----------
+
+// Papéis dos utilizadores (diagrama de classes)
+enum Papel {
+  Administrador
+  GestorDeProjeto
+  Projetista
+  TecnicoDeEspecialidade
+  ResponsavelPeloEspaco
+}
+
+// Só usado pelos técnicos de especialidade (adicionar mais dps )
+enum Especialidade {
+  Arquitetura
+  Eletricidade
+  Canalizacao
+  AVAC
+  Telecomunicacoes
+}
+
+// ---------- Login ----------
+
+model Utilizador {
+  id            String         @id @default(uuid())
+  nome          String
+  email         String         @unique
+  passwordHash  String         // nunca guardar a password em texto
+  papel         Papel
+  especialidade Especialidade? // só para técnicos
+  ativo         Boolean        @default(true)
+  criadoEm      DateTime       @default(now())
+
+  sessoes Sessao[]
+}
+
+// Uma sessão por login (o token vai num cookie)
+model Sessao {
+  id           String     @id @default(uuid())
+  token        String     @unique
+  expiraEm     DateTime
+  criadoEm     DateTime   @default(now())
+
+  utilizadorId String
+  utilizador   Utilizador @relation(fields: [utilizadorId], references: [id], onDelete: Cascade)
 }
