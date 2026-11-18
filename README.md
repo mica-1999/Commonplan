@@ -22,7 +22,7 @@ O sistema completo tem três partes:
 - **Servidor** — API, permissões e base de dados
 - **Aplicação de Realidade Mista** — usada pelo cliente no Meta Quest
 
-Este repositório contém o **protótipo da 3.ª entrega** (15 e 16/12/2026), que implementa os **10 requisitos prioritários** definidos na 2.ª entrega. Como nenhum deles pertence à aplicação de Realidade Mista, o protótipo inclui apenas a **aplicação web** e o **servidor**.
+Este repositório contém o **protótipo da 3.ª entrega** (15 e 16/12/2026), que implementa os **10 requisitos prioritários** definidos na 2.ª entrega.
 
 ---
 
@@ -30,11 +30,11 @@ Este repositório contém o **protótipo da 3.ª entrega** (15 e 16/12/2026), qu
 
 **https://commonplan-g11-h8ckehh6h0d5hqes.italynorth-01.azurewebsites.net/**
 
-O setup está feito: o site está alojado no Azure e é **atualizado automaticamente** sempre que algo entra no `main`. Ninguém precisa de fazer deploy à mão nem de ter acesso ao Azure. A primeira visita pode demorar 10–30 segundos a carregar.
+O site está alojado no Azure e é **atualizado automaticamente** sempre que algo entra no `main`. Ninguém precisa de fazer deploy à mão nem de ter acesso ao Azure. A primeira vez pode demorar 10–30 segundos a carregar.
 
 ---
 
-## 🎯 Requisitos implementados
+## 🎯 Requisitos a implementar
 
 | # | ID | Requisito | Parte |
 |---|---|---|---|
@@ -56,8 +56,6 @@ O setup está feito: o site está alojado no Azure e é **atualizado automaticam
 - Formulário para criar notas na web, que simula o cliente (no sistema completo, as notas são criadas em Realidade Mista)
 - Biblioteca interna de elementos genéricos (mesa, cadeira, tomada, ponto de rede, extintor…)
 
-**Fora do protótipo:** aplicação de Realidade Mista (Unity), importação de modelos BIM/IFC e edição em tempo real.
-
 ---
 
 ## 🛠️ Tecnologias
@@ -65,8 +63,8 @@ O setup está feito: o site está alojado no Azure e é **atualizado automaticam
 | Parte | Tecnologia | Requisito |
 |---|---|---|
 | Aplicação web | React + TypeScript (Vite), Tailwind CSS, Three.js | RT-06 |
-| Servidor | Node.js (TypeScript), API REST | RT-07 |
-| Base de dados | PostgreSQL (com Prisma) | RT-08 |
+| Servidor | Node.js + TypeScript, Express (API REST) | RT-07 |
+| Base de dados | PostgreSQL (Azure, região Belgium Central) com Prisma | RT-08 |
 | Alojamento | Microsoft Azure App Service, região Italy North (UE) | RT-09 |
 | Controlo de versões | Git + GitHub, deploy automático com GitHub Actions | RT-11 |
 
@@ -77,52 +75,101 @@ O setup está feito: o site está alojado no Azure e é **atualizado automaticam
 ```text
 commonplan/
 ├── README.md
-├── .gitignore                  # ignora node_modules/, dist/, .env, logs, .vscode/
+├── .gitignore                  # ignora node_modules/, dist/, .env, ficheiros gerados
 ├── .github/
 │   └── workflows/              # deploy automático para o Azure (não mexer)
 ├── frontend/                   # aplicação web (React + Vite)
 │   ├── index.html
-│   ├── vite.config.ts
+│   ├── vite.config.ts          # inclui o proxy /api → backend
 │   ├── package.json
+│   ├── public/                 # favicon e ficheiros estáticos
 │   └── src/
 │       ├── components/         # componentes reutilizáveis (ex.: settings/, reusable/)
 │       ├── context/            # ThemeContext: tema claro/escuro e idioma
-│       ├── data/               # dados fixos (opções de tema e idioma)
+│       ├── data/               # dados fixos
 │       ├── translations/       # textos em pt.ts e en.ts
 │       ├── types/              # tipos TypeScript
 │       ├── App.tsx
 │       ├── main.tsx
 │       └── index.css           # estilos globais (Tailwind)
-└── backend/                    # servidor (Node.js + TypeScript) — ainda por criar
+└── backend/                    # servidor (Node.js + TypeScript + Express)
+    ├── package.json
+    ├── .env.example            # modelo do .env (sem password)
+    ├── prisma.config.ts        # configuração do Prisma
+    ├── prisma/
+    │   ├── schema.prisma       # modelos da base de dados
+    │   └── migrations/         # histórico de alterações à BD (gerado pelo Prisma, não editar)
+    └── src/
+        ├── server.ts           # arranca o servidor
+        ├── app.ts              # configura o Express: /api e frontend
+        ├── db.ts               # ligação à base de dados (Prisma)
+        └── routes/             # rotas da API — é aqui que se trabalha
+            ├── index.ts        # regista todas as rotas
+            └── health.ts       # GET /api/health (teste)
 ```
+
+---
 
 ## 🧰 O que instalar
 
-- **Node.js 24 LTS** ([nodejs.org](https://nodejs.org)) — a mesma versão do servidor no Azure; o `npm` vem incluído
+- **Node.js 24 LTS** — confirmar com `node -v` (deve mostrar `v24.x`). Se não tiverem ou for mais antigo, instalar em [nodejs.org](https://nodejs.org) ou no Windows com `winget install OpenJS.NodeJS.LTS` (depois fechar e voltar a abrir o terminal)
 - **VS Code** com as extensões:
   - **ESLint** — mostra erros no código
   - **Tailwind CSS IntelliSense** — autocomplete das classes do Tailwind
+  - **Prisma** — cores, autocomplete e formatação no `schema.prisma`
 
-Não é preciso conta nem ferramentas do Azure. Depois de clonar, correr `npm install` dentro de `frontend` (ver abaixo).
+Não é preciso conta nem ferramentas do Azure.
+
 ---
 
 ## 🧪 Como correr localmente
+### 1. Primeira vez (setup)
 
 ```bash
+# Frontend
 cd frontend
-npm install        # só da primeira vez (ou quando alguém adicionar uma dependência)
-npm run dev        # abre em http://localhost:5173  (ele deve abrir uma janela no VS Code tb)
+npm install
+
+# Backend
+cd ../backend
+npm install 
 ```
 
-Antes de fazer merge, confirmar também que compila sem erros:
-```bash
-npm run build
-```
+É preciso o ficheiro .env, está no discord e meter em backend/. Não fazer commit disso
+
+### 2. Arrancar (dois terminais) (testar localmente)
+
+| Terminal | Pasta | Comando | Para quê |
+|---|---|---|---|
+| 1 | `backend` | `npm run dev` | API em http://localhost:3000 |
+| 2 | `frontend` | `npm run dev` | **Site em http://localhost:5173** ← é este que se abre |
+
+---
+
+## 🗄️ Base de dados (Prisma)
+
+Há **duas bases de dados** no mesmo servidor do Azure:
+
+| Base de dados | Usada por | Pode-se apagar dados? |
+|---|---|---|
+| `commonplan_dev` | todos nós, a desenvolver localmente (é a do `.env`) | ✅ sim, é para testes |
+| `commonplan` | o site no Azure | ❌ não, só muda através do deploy |
+
+**Comandos** (correr dentro de `backend/`):
+
+| Comando | O que faz |
+|---|---|
+| `npm run db:migrate` | Aplica as alterações do `schema.prisma` à `commonplan_dev` e cria uma migração |
+| `npm run db:studio` | Abre uma vista visual dos dados no browser |
+| `npx prisma generate` | Atualiza o cliente do Prisma (só código, não mexe na BD) |
+| `npx prisma migrate reset` | ⚠️ Apaga **tudo** na `commonplan_dev` e volta a aplicar as migrações |
+
+---
 
 ## 🚀 Deploy
 
-1. O **GitHub Actions** compila e publica no Azure sozinho (1–2 minutos). O resultado aparece no separador **Actions** do repositório: ✅ verde = publicado, ❌ vermelho = falhou (o site continua com a versão anterior)
-2. ⚠️ **Tudo o que entra no `main` vai para o site.** Testar sempre localmente (`npm run dev` e `npm run build`) antes de fazer merge. Nunca fazer push diretamente para o `main`.
+1. O **GitHub Actions** compila e publica no Azure sozinho (1–2 minutos). O resultado aparece no separador **Actions** do repositório: ✅ verde = publicado, ❌ vermelho = falhou (o site continua com a versão anterior).
+2. ⚠️ **Tudo o que entra no `main` vai para o site.** Testar sempre localmente (`npm run dev` e `npm run build`) antes de fazer merge.
 
 ---
 
@@ -131,9 +178,11 @@ npm run build
 - [x] Estrutura do repositório e aplicação web (React + Vite + TypeScript + Tailwind)
 - [x] Tema claro/escuro e idioma (PT/EN)
 - [x] Alojamento no Azure (App Service, Italy North)
-- [x] Deploy automático (GitHub Actions)
+- [x] Deploy automático do frontend (GitHub Actions)
+- [x] Backend (Express + Prisma) ligado à base de dados PostgreSQL no Azure
+- [ ] Deploy automático do backend
+- [ ] Modelos da base de dados a partir do diagrama de classes
 - [ ] Rotas e páginas (React Router)
-- [ ] Servidor (backend) e base de dados a partir do diagrama de classes
 - [ ] Autenticação e papéis
 - [ ] Editor 2D: planta, áreas e elementos
 - [ ] Camadas por especialidade e permissões
