@@ -180,7 +180,7 @@ Há **duas bases de dados** no mesmo servidor do Azure:
 - [x] Alojamento no Azure (App Service, Italy North)
 - [x] Deploy automático do frontend (GitHub Actions)
 - [x] Backend (Express + Prisma) ligado à base de dados PostgreSQL no Azure
-- [ ] Deploy automático do backend
+- [x] Deploy automático do backend
 - [ ] Modelos da base de dados a partir do diagrama de classes
 - [ ] Rotas e páginas (React Router)
 - [ ] Autenticação e papéis
