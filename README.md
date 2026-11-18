@@ -96,6 +96,16 @@ commonplan/
 └── backend/                    # servidor (Node.js + TypeScript) — ainda por criar
 ```
 
+## 🧰 O que instalar
+
+- **Node.js 24 LTS** ([nodejs.org](https://nodejs.org)) — a mesma versão do servidor no Azure; o `npm` vem incluído
+- **VS Code** com as extensões:
+  - **ESLint** — mostra erros no código
+  - **Tailwind CSS IntelliSense** — autocomplete das classes do Tailwind
+
+Não é preciso conta nem ferramentas do Azure. Depois de clonar, correr `npm install` dentro de `frontend` (ver abaixo).
+---
+
 ## 🧪 Como correr localmente
 
 ```bash
@@ -109,7 +119,7 @@ Antes de fazer merge, confirmar também que compila sem erros:
 npm run build
 ```
 
-## 🌿 Deploy..
+## 🚀 Deploy
 
 1. O **GitHub Actions** compila e publica no Azure sozinho (1–2 minutos). O resultado aparece no separador **Actions** do repositório: ✅ verde = publicado, ❌ vermelho = falhou (o site continua com a versão anterior)
 2. ⚠️ **Tudo o que entra no `main` vai para o site.** Testar sempre localmente (`npm run dev` e `npm run build`) antes de fazer merge. Nunca fazer push diretamente para o `main`.
