@@ -36,26 +36,29 @@ O site está alojado no Azure e é **atualizado automaticamente** sempre que alg
 
 ## 🎯 Requisitos a implementar
 
-| # | ID | Requisito | Parte |
-|---|---|---|---|
-| 1 | RF-PR-05.1 | Criar um projeto a partir de uma planta em branco | Web |
-| 2 | RF-NT-30.1 | Atribuir uma nota a um técnico | Web + servidor |
-| 3 | RF-SV-26 | Impedir o snapshot com colisões ativas | Servidor + web |
-| 4 | RF-CE-13.1 | Consultar as camadas das outras especialidades | Web |
-| 5 | RF-PR-07.1 | Dividir o espaço em áreas | Web (editor 2D) |
-| 6 | RF-CE-10.1 | Adicionar um elemento à sua camada | Web (editor 2D) |
-| 7 | RF-CE-10.2 | Alterar as características de um elemento | Web (editor 2D) |
-| 8 | RF-NT-29 | Encaminhar as notas novas ao gestor | Servidor + web |
-| 9 | RF-UA-04 | Impedir que um técnico altere outra camada | Servidor + web |
-| 10 | RF-VI-14 | Visualizar o projeto em 2D | Web |
+| # | ID | Requisito | Parte | Estado |
+|---|---|---|---|:---:|
+| 1 | RF-PR-05.1 | Criar um projeto a partir de uma planta em branco | Web | ⬜ |
+| 2 | RF-NT-30.1 | Atribuir uma nota a um técnico | Web + servidor | ⬜ |
+| 3 | RF-SV-26 | Impedir o snapshot com colisões ativas | Servidor + web | ⬜ |
+| 4 | RF-CE-13.1 | Consultar as camadas das outras especialidades | Web | ⬜ |
+| 5 | RF-PR-07.1 | Dividir o espaço em áreas | Web (editor 2D) | ⬜ |
+| 6 | RF-CE-10.1 | Adicionar um elemento à sua camada | Web (editor 2D) | ⬜ |
+| 7 | RF-CE-10.2 | Alterar as características de um elemento | Web (editor 2D) | ⬜ |
+| 8 | RF-NT-29 | Encaminhar as notas novas ao gestor | Servidor + web | ⬜ |
+| 9 | RF-UA-04 | Impedir que um técnico altere outra camada | Servidor + web | ⬜ |
+| 10 | RF-VI-14 | Visualizar o projeto em 2D | Web | ⬜ |
 
 **Funcionalidades de suporte** (fora dos 10, mas necessárias para o fluxo funcionar):
 
-- Autenticação e papéis (gestor, projetista, técnico, cliente)
-- Deteção de colisões em 2D, por sobreposição de elementos (versão simples do RF-VC-19.1)
-- Formulário para criar notas na web, que simula o cliente (no sistema completo, as notas são criadas em Realidade Mista)
-- Biblioteca interna de elementos genéricos (mesa, cadeira, tomada, ponto de rede, extintor…)
+| Funcionalidade | Estado |
+|---|:---:|
+| Autenticação e papéis (gestor, projetista, técnico, cliente) | ✅ |
+| Deteção de colisões em 2D, por sobreposição de elementos (versão simples do RF-VC-19.1) | ⬜ |
+| Formulário para criar notas na web, que simula o cliente | ⬜ |
+| Biblioteca interna de elementos genéricos (mesa, cadeira, tomada, ponto de rede, extintor…) | ⬜ |
 
+✅ feito · 🟡 em progresso · ⬜ por fazer
 ---
 
 ## 🛠️ Tecnologias
@@ -167,22 +170,3 @@ Partes que se usam em várias páginas vão para `components/reusable/`.
 2. ⚠️ **Tudo o que entra no `main` vai para o site.** Testar sempre localmente (`npm run dev` e `npm run build`) antes de fazer merge.
 
 ---
-
-## ✅ Progresso
-
-- [x] Estrutura do repositório e aplicação web (React + Vite + TypeScript + Tailwind)
-- [x] Tema claro/escuro e idioma (PT/EN)
-- [x] Alojamento no Azure (App Service, Italy North)
-- [x] Deploy automático do frontend (GitHub Actions)
-- [x] Backend (Express + Prisma) ligado à base de dados PostgreSQL no Azure
-- [x] Deploy automático do backend
-- [x] Login
-- [ ] Rotas e páginas (React Router)
-- [ ] Autenticação e papéis
-- [ ] Editor 2D: planta, áreas e elementos
-- [ ] Camadas por especialidade e permissões
-- [ ] Deteção de colisões em 2D
-- [ ] Snapshots
-- [ ] Notas: criar, encaminhar e atribuir
-- [ ] Critérios de aceitação dos 10 requisitos
-- [ ] Apresentação (15 e 16/12/2026)
