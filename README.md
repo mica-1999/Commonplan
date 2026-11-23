@@ -163,6 +163,10 @@ Partes que se usam em várias páginas vão para `components/reusable/`.
 7. **Coisas que já existem e devem ser usadas:**
    - utilizador com sessão → `const { utilizador } = useAuth()` para meter nomes, papeis etc no frontend da pagina
    - mensagens de sucesso/erro → `showToast('success', t('...'), savedTheme)`
+8. **Tabela (Prisma)** → se os dados ainda não existem na base de dados:
+   - adicionar o `model` em `backend/prisma/schema.prisma`, na secção da área certa
+   - correr `npx prisma migrate dev --name descricao` (esta cena serve para atualizar a BD)
+   - confirmar no `npx prisma studio` que a tabela aparece
 
 ## 🚀 Deploy
 

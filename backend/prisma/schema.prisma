@@ -1,3 +1,9 @@
+// =====================================================================
+//  CommonPlan — modelos da base de dados
+//   - Depois de alterar: npx prisma migrate dev --name descricao
+//     (cria a migração em prisma/migrations/ e atualiza a base de dados)
+//   - Nomes iguais aos do diagrama de classes
+// =====================================================================
 generator client {
   provider            = "prisma-client"
   output              = "../src/generated/prisma"
@@ -9,9 +15,11 @@ datasource db {
   provider = "postgresql"
 }
 
-// ---------- Enums ----------
+// =====================================================================
+//  UTILIZADORES E LOGIN
+// =====================================================================
 
-// Papéis dos utilizadores (diagrama de classes)
+// Papéis dos utilizadores
 enum Papel {
   Administrador
   GestorDeProjeto
@@ -20,7 +28,7 @@ enum Papel {
   ResponsavelPeloEspaco
 }
 
-// Só usado pelos técnicos de especialidade
+// Especialidade dos técnicos (também usada nas camadas)
 enum Especialidade {
   Arquitetura
   Eletricidade
@@ -28,8 +36,6 @@ enum Especialidade {
   AVAC
   Telecomunicacoes
 }
-
-// ---------- Login ----------
 
 model Utilizador {
   id            String         @id @default(uuid())
@@ -41,16 +47,38 @@ model Utilizador {
   ativo         Boolean        @default(true)
   criadoEm      DateTime       @default(now())
 
+  // Relações
   sessoes Sessao[]
 }
 
 // Uma sessão por login (o token vai num cookie)
 model Sessao {
-  id           String     @id @default(uuid())
-  token        String     @unique
-  expiraEm     DateTime
-  criadoEm     DateTime   @default(now())
+  id       String   @id @default(uuid())
+  token    String   @unique
+  expiraEm DateTime
+  criadoEm DateTime @default(now())
 
+  // Relações
   utilizadorId String
   utilizador   Utilizador @relation(fields: [utilizadorId], references: [id], onDelete: Cascade)
 }
+
+
+// =====================================================================
+//  PROJETOS (fazer depois)
+// =====================================================================
+
+
+// =====================================================================
+//  CAMADAS E ELEMENTOS (fazer depois)
+// =====================================================================
+
+
+// =====================================================================
+//  COLISÕES E SNAPSHOTS (fazer depois)
+// =====================================================================
+
+
+// =====================================================================
+//  NOTAS (fazer depois)
+// =====================================================================
