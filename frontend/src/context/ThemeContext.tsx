@@ -4,7 +4,7 @@ import type { ThemeContextType, ThemeMode, Language, NestedTranslations } from '
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-// Lê do localStorage com segurança (pode falhar em modo privado)
+// Lê do localStorage com segurança
 function readStorage<T extends string>(key: string, fallback: T, allowed: readonly T[]): T {
     try {
         const value = localStorage.getItem(key) as T | null;
@@ -18,7 +18,6 @@ function writeStorage(key: string, value: string) {
     try {
         localStorage.setItem(key, value);
     } catch {
-        // ignora: as preferências ficam só nesta sessão
     }
 }
 
@@ -67,7 +66,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
             if (typeof result === 'object' && k in result) {
                 result = result[k];
             } else {
-                return key; // tradução em falta: mostra a chave
+                return key;
             }
         }
         return typeof result === 'string' ? result : key;
@@ -87,7 +86,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 }
 
 // Hook para usar o tema e as traduções em qualquer componente
-// eslint-disable-next-line react-refresh/only-export-components
 export function useTheme() {
     const context = useContext(ThemeContext);
     if (context === undefined) {

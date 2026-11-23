@@ -20,7 +20,7 @@ enum Papel {
   ResponsavelPeloEspaco
 }
 
-// Só usado pelos técnicos de especialidade (adicionar mais dps )
+// Só usado pelos técnicos de especialidade
 enum Especialidade {
   Arquitetura
   Eletricidade

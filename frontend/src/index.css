@@ -1,6 +1,14 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *)); /* IMPORTANTE PARA O DARK THEME EM TAILWIND */
 
+@theme {
+  --color-brand: #2F5496;        
+  --color-brand-hover: #24437A;
+  --color-brand-light: #4472C4;
+  --color-brand-dark: #5B8DEF;   
+  --color-brand-dark-hover: #4A7BE0;
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -22,6 +30,6 @@ body {
 }
 
 html.dark body { /* IMPORTANTE PARA O DARK THEME */
-  background-color: #0f172a; /* slate-900 */
-  color: #e2e8f0; /* slate-200 */
+  background-color: #0f172a; 
+  color: #e2e8f0;
 }

@@ -37,7 +37,6 @@ export default function SettingsButton() {
     useClickOutside(configRef, (open) => { if (!open) closePanel(); });
 
     // Aplica as alterações
-    // TODO: quando houver backend e login, guardar também na conta do utilizador
     const handleSavedChanges = () => {
         setSavedTheme(theme);
         setSavedLanguage(language);
@@ -52,10 +51,10 @@ export default function SettingsButton() {
                     fixed right-0 top-40 z-25
                     flex items-center justify-center w-12 h-10
                     pr-2
-                    bg-[#FF6B35] text-white rounded-l-lg shadow-lg
-                    hover:w-14 hover:bg-[#ff8255] hover:shadow-xl cursor-pointer
+                    bg-brand text-white rounded-l-lg shadow-lg
+                    hover:w-14 hover:bg-brand-light hover:shadow-xl cursor-pointer
                     transition-all duration-300 ease-in-out
-                    dark:bg-indigo-600 dark:hover:bg-indigo-500"
+                    dark:bg-brand-dark dark:hover:bg-brand-dark-hover"
                 onClick={() => setShowConfig(!showConfig)}
             >
                 <i className="ri-settings-3-line text-xl"></i>
@@ -155,7 +154,7 @@ export default function SettingsButton() {
                                     {t('themeSettings.cancel')}
                                 </button>
                                 <button
-                                    className="flex-1 py-2 px-3 bg-linear-to-r from-[#FF6B35] to-[#FF8C5A] hover:from-[#e55a29] hover:to-[#e57a4d] text-white text-sm font-medium rounded-lg shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center cursor-pointer dark:from-indigo-600 dark:to-indigo-700 dark:hover:from-indigo-700 dark:hover:to-indigo-800"
+                                    className="flex-1 py-2 px-3 bg-linear-to-r from-brand to-brand-light hover:from-brand-hover hover:to-brand text-white text-sm font-medium rounded-lg shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center cursor-pointer dark:from-brand-dark dark:to-brand-light dark:hover:from-brand-dark-hover dark:hover:to-brand-dark"
                                     onClick={handleSavedChanges}
                                 >
                                     <i className="ri-check-line mr-1.5 text-base"></i>

@@ -1,17 +1,26 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
 import { ToastContainer } from 'react-toastify'
 import SettingsButton from './components/settings/SettingsButton'
-import { useTheme } from './context/ThemeContext'
+import ProtectedRoute from './components/auth/ProtectedRoute'
+import LoginPage from './pages/Login'
+import Projetos from './pages/Projetos'
 
 function App() {
-  const { t } = useTheme()
-
   return (
     <>
       <ToastContainer />
-      <div className="p-8">
-        <h1 className="text-3xl font-bold">CommonPlan</h1>
-        <p className="mt-2 text-gray-600 dark:text-gray-400">{t('app.subtitle')}</p>
-      </div>
+      <Routes>
+        {/* Página inicial */}
+        <Route path="/login" element={<LoginPage />} />
+
+        {/* Páginas que precisam de login para serem acedidas (faz a verificacao de sessao ativa)*/}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/projetos" element={<Projetos />} />
+        </Route>
+
+        {/* Qualquer outro endereço → projetos (ou login, se não houver sessão) */}
+        <Route path="*" element={<Navigate to="/projetos" replace />} />
+      </Routes>
       <SettingsButton />
     </>
   )
