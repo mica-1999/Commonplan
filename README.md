@@ -137,34 +137,29 @@ npm install
 
 É preciso o ficheiro .env, está no discord e meter em backend/. Não fazer commit disso
 
-### 2. Arrancar (dois terminais) (testar localmente)
+### 2. Arrancar (testar localmente)
 
 | Terminal | Pasta | Comando | Para quê |
 |---|---|---|---|
 | 1 | `backend` | `npm run dev` | API em http://localhost:3000 |
 | 2 | `frontend` | `npm run dev` | **Site em http://localhost:5173** ← é este que se abre |
+| 3 *(opcional)* | `backend` | `npx prisma studio` | Ver/editar a base de dados em http://localhost:5555 |
 
 ---
 
-## 🗄️ Base de dados (Prisma)
+## ➕ Adicionar uma página nova
 
-Há **duas bases de dados** no mesmo servidor do Azure:
-
-| Base de dados | Usada por | Pode-se apagar dados? |
-|---|---|---|
-| `commonplan_dev` | todos nós, a desenvolver localmente (é a do `.env`) | ✅ sim, é para testes |
-| `commonplan` | o site no Azure | ❌ não, só muda através do deploy |
-
-**Comandos** (correr dentro de `backend/`):
-
-| Comando | O que faz |
-|---|---|
-| `npm run db:migrate` | Aplica as alterações do `schema.prisma` à `commonplan_dev` e cria uma migração |
-| `npm run db:studio` | Abre uma vista visual dos dados no browser |
-| `npx prisma generate` | Atualiza o cliente do Prisma (só código, não mexe na BD) |
-| `npx prisma migrate reset` | ⚠️ Apaga **tudo** na `commonplan_dev` e volta a aplicar as migrações |
-
----
+1. **Página** → criar `frontend/src/pages/NomeDaPagina.tsx`. A página **só importa** o componente (ou os componentes) que a compõem, não tem lógica nem layout
+2. **Componentes** → todo o desenvolvimento da página é feito em `frontend/src/components/<nome-da-pagina>/` 
+Partes que se usam em várias páginas vão para `components/reusable/`.
+3. **Rota** → registar a página em `frontend/src/App.tsx`:
+   - precisa de login → **dentro** do bloco `<Route element={<ProtectedRoute />}>`
+4. **Traduções** → todos os textos da página vão para `translations/pt.ts` **e** `translations/en.ts` (mesma chave nos dois), e no componente usa-se `t('...')`.
+5. **Tipos e dados fixos** → tipos TypeScript em `src/types/`, listas fixas (opções, ícones…) em `src/data/`.
+6. **Estilos** → Tailwind diretamente nas classes. Usar as cores do projeto (`bg-brand`, `text-brand`…) e **sempre** a versão escura com `dark:` (ex.: `bg-white dark:bg-gray-800`).
+7. **Coisas que já existem e devem ser usadas:**
+   - utilizador com sessão → `const { utilizador } = useAuth()` para meter nomes, papeis etc no frontend da pagina
+   - mensagens de sucesso/erro → `showToast('success', t('...'), savedTheme)`
 
 ## 🚀 Deploy
 
