@@ -30,6 +30,7 @@ npm-debug.log*
 coverage/
 
 # Editor e sistema
-.vscode/
+.vscode/*
+!.vscode/settings.json
 .DS_Store
 Thumbs.db
