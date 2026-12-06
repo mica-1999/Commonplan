@@ -17,6 +17,7 @@ const utilizadores: { nome: string; email: string; papel: Papel; especialidade?:
   { nome: "Técnico Eletricidade", email: "eletricidade@commonplan.pt", papel: "TecnicoDeEspecialidade", especialidade: "Eletricidade" },
   { nome: "Técnico Canalização", email: "canalizacao@commonplan.pt", papel: "TecnicoDeEspecialidade", especialidade: "Canalizacao" },
   { nome: "Administrador", email: "admin@commonplan.pt", papel: "Administrador" },
+  { nome: "Marta Gestora", email: "gestor2@commonplan.pt", papel: "GestorDeProjeto" },
 
   // Clientes (responsável pelo espaço)
   { nome: "Ana Sousa", email: "cliente@commonplan.pt", papel: "ResponsavelPeloEspaco", empresa: "Atlântico Seguros" },
@@ -27,14 +28,14 @@ const utilizadores: { nome: string; email: string; papel: Papel; especialidade?:
   { nome: "Luís Abreu", email: "luis@uma.pt", papel: "ResponsavelPeloEspaco", empresa: "Universidade da Madeira" },
 ];
 
-// Projetos de demonstração (iguais aos do mock do frontend)
-const projetos: { id: string; nome: string; estado: EstadoProjeto; largura: number; comprimento: number; cliente: string }[] = [
-  { id: "p1", nome: "Escritório Funchal Centro", estado: "EmPlaneamento", largura: 20, comprimento: 15, cliente: "cliente@commonplan.pt" },
-  { id: "p2", nome: "Loja Rua Direita", estado: "EmValidacao", largura: 12, comprimento: 8, cliente: "manuela@madeirafashion.pt" },
-  { id: "p3", nome: "Clínica Santo António", estado: "AguardaAprovacao", largura: 18, comprimento: 12, cliente: "rui@saudelda.pt" },
-  { id: "p4", nome: "Cowork Marina", estado: "EmInstalacao", largura: 25, comprimento: 14, cliente: "pedro@nomade.pt" },
-  { id: "p5", nome: "Restaurante Lido", estado: "EmPlaneamento", largura: 16, comprimento: 10, cliente: "carla@gruposabores.pt" },
-  { id: "p6", nome: "Biblioteca UMa - Piso 3", estado: "Entregue", largura: 30, comprimento: 20, cliente: "luis@uma.pt" },
+// Projetos de demonstração
+const projetos: { id: string; nome: string; estado: EstadoProjeto; largura: number; comprimento: number; cliente: string; gestor: string }[] = [
+  { id: "p1", nome: "Escritório Funchal Centro", estado: "EmPlaneamento", largura: 20, comprimento: 15, cliente: "cliente@commonplan.pt", gestor: "gestor@commonplan.pt" },
+  { id: "p2", nome: "Loja Rua Direita", estado: "EmValidacao", largura: 12, comprimento: 8, cliente: "manuela@madeirafashion.pt", gestor: "gestor@commonplan.pt" },
+  { id: "p3", nome: "Clínica Santo António", estado: "AguardaAprovacao", largura: 18, comprimento: 12, cliente: "rui@saudelda.pt", gestor: "gestor@commonplan.pt" },
+  { id: "p4", nome: "Cowork Marina", estado: "EmInstalacao", largura: 25, comprimento: 14, cliente: "pedro@nomade.pt", gestor: "gestor2@commonplan.pt" },
+  { id: "p5", nome: "Restaurante Lido", estado: "EmPlaneamento", largura: 16, comprimento: 10, cliente: "carla@gruposabores.pt", gestor: "gestor2@commonplan.pt" },
+  { id: "p6", nome: "Biblioteca UMa - Piso 3", estado: "Entregue", largura: 30, comprimento: 20, cliente: "luis@uma.pt", gestor: "gestor2@commonplan.pt" },
 ];
 
 async function main() {
@@ -52,10 +53,9 @@ async function main() {
   console.log(`${utilizadores.length} utilizadores de demonstração prontos (password: ${DEMO_PASSWORD})`);
 
   // ---------- Projetos ----------
-  const gestor = await prisma.utilizador.findUniqueOrThrow({ where: { email: "gestor@commonplan.pt" } });
-
   for (const p of projetos) {
     const cliente = await prisma.utilizador.findUniqueOrThrow({ where: { email: p.cliente } });
+    const gestor = await prisma.utilizador.findUniqueOrThrow({ where: { email: p.gestor } });
     const dados = { nome: p.nome, estado: p.estado, largura: p.largura, comprimento: p.comprimento, clienteId: cliente.id, gestorId: gestor.id };
     await prisma.projeto.upsert({ where: { id: p.id }, update: dados, create: { id: p.id, ...dados } });
   }

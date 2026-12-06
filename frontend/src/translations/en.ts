@@ -60,7 +60,6 @@ const translations: typeof pt = {
         colisoes: "collisions",
         empty: "No projects yet",
         semResultados: "No projects match the filters",
-        criadoHoje: "Created today",
         atualizado: "Updated",
         erroCarregar: "Could not load projects"
     },
@@ -85,6 +84,7 @@ const translations: typeof pt = {
             cliente: "Choose a client",
             dimensao: "Invalid value",
         },
+        erroCriar: "Could not create the project",
     },
     themeSettings: {
         title: "Settings",

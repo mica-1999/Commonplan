@@ -92,8 +92,8 @@ model Projeto {
 
   clienteId    String
   cliente      Utilizador    @relation("ClienteProjeto", fields: [clienteId], references: [id])
-  gestorId     String
-  gestor       Utilizador    @relation("GestorProjeto", fields: [gestorId], references: [id])
+  gestorId     String?
+  gestor       Utilizador?   @relation("GestorProjeto", fields: [gestorId], references: [id])
 }
 
 

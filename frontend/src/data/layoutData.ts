@@ -29,13 +29,6 @@ export const estadoStyles: Record<EstadoProjeto, { badge: string; dot: string }>
     Entregue: { badge: "bg-green-50 text-green-700 dark:bg-green-500/15 dark:text-green-300", dot: "bg-green-600 dark:bg-green-300" }
 }
 
-export const clientesMock: { id: string; nome: string; empresa: string }[] = [
-    { id: "c1", nome: "Ana Sousa", empresa: "Atlântico Seguros" },
-    { id: "c2", nome: "Manuela Freitas", empresa: "Madeira Fashion" },
-    { id: "c3", nome: "Rui Gouveia", empresa: "Saúde+Lda" },
-    { id: "c4", nome: "Carla Nóbrega", empresa: "Universidade da Madeira" }
-]
-
 // ---------- Editor ----------
 export const camadasEditor: { id: Especialidade; cor: string }[] = [
     { id: "Arquitetura", cor: "bg-slate-500" },

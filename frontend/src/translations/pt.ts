@@ -58,7 +58,6 @@ const translations = {
         colisoes: "colisões",
         empty: "Ainda não há projetos",
         semResultados: "Nenhum projeto corresponde aos filtros",
-        criadoHoje: "Criado hoje",
         atualizado: "Atualizado",
         erroCarregar: "Não foi possível carregar os projetos"
     },
@@ -83,6 +82,7 @@ const translations = {
             cliente: "Escolha um cliente",
             dimensao: "Valor inválido",
         },
+        erroCriar: "Não foi possível criar o projeto",
     },
     themeSettings: {
         title: "Configurações",

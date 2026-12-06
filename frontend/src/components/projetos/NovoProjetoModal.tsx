@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { useTheme } from '../../context/ThemeContext';
 import { useClickOutside } from '../reusable/ClickOutside';
 import { showToast } from '../reusable/Toasters';
-import { clientesMock } from '../../data/layoutData';
 import type { Projeto } from '../../types/projetos';
+import { criarProjeto } from '../../api/projetos';
+import { getClientes, type Cliente } from '../../api/utilizadores';
 
 type Props = {
     aberto: boolean;
@@ -23,6 +24,14 @@ export default function NovoProjetoModal({ aberto, fechar, onCriar }: Props) {
     const [comprimento, setComprimento] = useState('');
     const [erros, setErros] = useState<Record<string, string>>({});
 
+    const [clientes, setClientes] = useState<Cliente[]>([]);
+    const [aGuardar, setAGuardar] = useState(false);
+
+    // Carrega os clientes quando o modal abre
+    useEffect(() => {
+        if (aberto) getClientes().then(setClientes).catch(() => setClientes([]));
+    }, [aberto]);
+
     // Fecha ao clicar fora e com a tecla Esc
     useClickOutside(modalRef, (open) => { if (!open && aberto) fecharELimpar(); });
     useEffect(() => {
@@ -36,7 +45,7 @@ export default function NovoProjetoModal({ aberto, fechar, onCriar }: Props) {
         fechar();
     }
 
-    function criar(e: React.FormEvent) {
+    async function criar(e: React.FormEvent) {
         e.preventDefault();
 
         // Validação
@@ -48,21 +57,23 @@ export default function NovoProjetoModal({ aberto, fechar, onCriar }: Props) {
         setErros(novosErros);
         if (Object.keys(novosErros).length > 0) return;
 
-        const cliente = clientesMock.find((c) => c.id === clienteId)!;
-        onCriar({
-            id: crypto.randomUUID(),
-            nome: nome.trim(),
-            cliente: cliente.empresa,
-            estado: 'EmPlaneamento',
-            colisoes: 0,
-            camadas: 0,
-            largura: Number(largura),
-            comprimento: Number(comprimento),
-            atualizadoEm: new Date().toISOString(),
-            atualizado: t('projetos.criadoHoje'),
-        });
-        showToast('success', t('novoProjeto.sucesso'), theme);
-        fecharELimpar();
+        // Guarda no backend
+        setAGuardar(true);
+        try {
+            const novo = await criarProjeto({
+                nome: nome.trim(),
+                clienteId,
+                largura: Number(largura),
+                comprimento: Number(comprimento),
+            });
+            onCriar(novo);
+            showToast('success', t('novoProjeto.sucesso'), theme);
+            fecharELimpar();
+        } catch {
+            showToast('error', t('novoProjeto.erroCriar'), theme);
+        } finally {
+            setAGuardar(false);
+        }
     }
 
     if (!aberto) return null;
@@ -95,8 +106,8 @@ export default function NovoProjetoModal({ aberto, fechar, onCriar }: Props) {
                             <div className="relative">
                                 <select value={clienteId} onChange={(e) => setClienteId(e.target.value)} className={`${input} ${borda('cliente')} appearance-none pr-10 cursor-pointer ${clienteId ? '' : 'text-slate-400'}`}>
                                     <option value="">{t('novoProjeto.clientePlaceholder')}</option>
-                                    {clientesMock.map((c) => (
-                                        <option key={c.id} value={c.id}>{c.nome} · {c.empresa}</option>
+                                    {clientes.map((c) => (
+                                        <option key={c.id} value={c.id}>{c.nome}{c.empresa ? ` · ${c.empresa}` : ''}</option>
                                     ))}
                                 </select>
                                 <i className="ri-arrow-down-s-line absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"></i>
@@ -146,7 +157,7 @@ export default function NovoProjetoModal({ aberto, fechar, onCriar }: Props) {
                         <button type="button" onClick={fecharELimpar} className="h-10 px-5 rounded-lg border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 cursor-pointer">
                             {t('novoProjeto.cancelar')}
                         </button>
-                        <button type="submit" className="h-10 px-5 rounded-lg bg-gradient-to-r from-brand to-brand-light text-sm font-semibold text-white shadow-md shadow-brand/20 hover:opacity-90 cursor-pointer">
+                        <button type="submit" disabled={aGuardar} className="h-10 px-5 rounded-lg bg-gradient-to-r from-brand to-brand-light text-sm font-semibold text-white shadow-md shadow-brand/20 hover:opacity-90 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
                             {t('novoProjeto.criar')}
                         </button>
                     </div>
