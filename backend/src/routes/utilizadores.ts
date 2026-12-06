@@ -14,4 +14,14 @@ router.get("/clientes", requireAuth, async (_req, res) => {
   res.json(clientes);
 });
 
+// GET /api/utilizadores/gestores: gestores de projeto (para aprovar projetos sem gestor)
+router.get("/gestores", requireAuth, async (_req, res) => {
+  const gestores = await prisma.utilizador.findMany({
+    where: { papel: "GestorDeProjeto", ativo: true },
+    select: { id: true, nome: true },
+    orderBy: { nome: "asc" },
+  });
+  res.json(gestores);
+});
+
 export default router;

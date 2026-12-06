@@ -26,7 +26,8 @@ export const estadoStyles: Record<EstadoProjeto, { badge: string; dot: string }>
     EmValidacao: { badge: "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300", dot: "bg-amber-700 dark:bg-amber-300" },
     AguardaAprovacao: { badge: "bg-slate-100 text-slate-400 dark:bg-gray-700 dark:text-gray-400", dot: "bg-slate-400" },
     EmInstalacao: { badge: "bg-purple-50 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300", dot: "bg-purple-600 dark:bg-purple-300" },
-    Entregue: { badge: "bg-green-50 text-green-700 dark:bg-green-500/15 dark:text-green-300", dot: "bg-green-600 dark:bg-green-300" }
+    Entregue: { badge: "bg-green-50 text-green-700 dark:bg-green-500/15 dark:text-green-300", dot: "bg-green-600 dark:bg-green-300" },
+    Recusado: { badge: "bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-400", dot: "bg-red-500 dark:bg-red-400" }
 }
 
 // ---------- Editor ----------

@@ -1,19 +1,24 @@
 import { useEffect, useState } from 'react';
-import { useAuth } from '../../context/AuthContext';
 import { getProjetos } from '../../api/projetos';
 import { showToast } from '../reusable/Toasters';
 import { useTheme } from '../../context/ThemeContext';
+import { useAuth } from '../../context/AuthContext';
 import type { EstadoProjeto, OrdemProjetos, Projeto } from '../../types/projetos';
 import NovoProjetoModal from './NovoProjetoModal';
 import ProjetosFiltros from './ProjetosFiltros';
 import ProjetosLista from './ProjetosLista';
+import AprovacoesPainel from './AprovacoesPainel';
+
+// Avisa a navbar (sino) de que o nº de pendentes mudou
+const avisarPendentes = () => window.dispatchEvent(new Event('pendentes-atualizados'));
 
 export default function ProjetosSection() {
     const { t, theme } = useTheme();
-        const { utilizador } = useAuth();
+    const { utilizador } = useAuth();
 
     // Todos exceto o projetista (o cliente tem outra página)
     const podeCriar = utilizador?.papel !== 'Projetista';
+    const eAdmin = utilizador?.papel === 'Administrador';
 
     // Estado dos filtros
     const [pesquisa, setPesquisa] = useState('');
@@ -22,9 +27,10 @@ export default function ProjetosSection() {
 
     const [projetos, setProjetos] = useState<Projeto[]>([]);
     const [aCarregar, setACarregar] = useState(true);
-    
     const [modalAberto, setModalAberto] = useState(false);
+
     const comColisoes = projetos.filter((p) => p.colisoes > 0).length;
+    const pendentes = projetos.filter((p) => p.estado === 'AguardaAprovacao');
 
     // Vai buscar os projetos ao backend quando a página abre
     useEffect(() => {
@@ -32,7 +38,14 @@ export default function ProjetosSection() {
             .then(setProjetos)
             .catch(() => showToast('error', t('projetos.erroCarregar'), theme))
             .finally(() => setACarregar(false));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    // Substitui o projeto alterado (aprovado/recusado) na lista
+    const atualizarProjeto = (alterado: Projeto) => {
+        setProjetos((anteriores) => anteriores.map((p) => (p.id === alterado.id ? alterado : p)));
+        avisarPendentes();
+    };
 
     return (
         <section className="px-8 py-10">
@@ -53,6 +66,11 @@ export default function ProjetosSection() {
                 )}
             </div>
 
+            {/* Pedidos de aprovação: só o administrador */}
+            {eAdmin && pendentes.length > 0 && (
+                <AprovacoesPainel projetos={pendentes} onAtualizado={atualizarProjeto} />
+            )}
+
             <ProjetosFiltros
                 pesquisa={pesquisa} setPesquisa={setPesquisa}
                 estado={estado} setEstado={setEstado}
@@ -70,7 +88,10 @@ export default function ProjetosSection() {
             <NovoProjetoModal
                 aberto={modalAberto}
                 fechar={() => setModalAberto(false)}
-                onCriar={(novo) => setProjetos((anteriores) => [novo, ...anteriores])}
+                onCriar={(novo) => {
+                    setProjetos((anteriores) => [novo, ...anteriores]);
+                    avisarPendentes();
+                }}
             />
         </section>
     );

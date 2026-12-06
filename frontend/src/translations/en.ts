@@ -54,6 +54,7 @@ const translations: typeof pt = {
             AguardaAprovacao: "Awaiting approval",
             EmInstalacao: "Installing",
             Entregue: "Delivered",
+            Recusado: "Refused",
         },
         camadas: "layers",
         colisao: "collision",
@@ -113,6 +114,7 @@ const translations: typeof pt = {
         notas: "Notes",
         notificacoes: "Notifications",
         sair: "Log out",
+        pendentes: "projects awaiting approval",
     },
         editor: {
         guardado: "saved 1 min ago",
@@ -192,6 +194,20 @@ const translations: typeof pt = {
         snapshotSelecionada: "Selected snapshot",
         abrir: "Open snapshot",
         abrirDesc: "Opens the snapshot to view it and leave notes (Mixed Reality simulation).",
+    },
+    aprovacoes: {
+        titulo: "Approval requests",
+        criado: "created",
+        escolherGestor: "Choose manager",
+        escolhaGestor: "Choose a project manager",
+        aprovar: "Approve",
+        recusar: "Refuse",
+        motivoPlaceholder: "Reason for refusal",
+        confirmarRecusa: "Confirm refusal",
+        indiqueMotivo: "Enter the reason for refusal",
+        aprovado: "Project approved",
+        recusado: "Project refused",
+        erro: "Could not complete the action",
     },
 };
 

@@ -1,9 +1,10 @@
 export type EstadoProjeto =
+    | "AguardaAprovacao"
     | "EmPlaneamento"
     | "EmValidacao"
-    | "AguardaAprovacao"
     | "EmInstalacao"
-    | "Entregue";
+    | "Entregue"
+    | "Recusado";
 
 export type OrdemProjetos = "recentes" | "nome";
 
@@ -17,5 +18,8 @@ export interface Projeto {
     atualizadoEm: string;  
     largura?: number;     
     comprimento?: number; 
+    gestor?: string | null;
+    motivoRecusa?: string | null;
+    criadoEm?: string;
 }
 

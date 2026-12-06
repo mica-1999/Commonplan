@@ -4,19 +4,26 @@
     "**/package-lock.json": true,
     "**/package.json": true,
     "**/tsconfig*.json": true,
-    "**/vite.config.ts": true,
     "**/eslint.config.js": true,
     "**/dist": true,
     "**/.github": true,
-    "**/src/generated": true,
-    "**/prisma.config.ts": true,
-    "**/prisma/migrations": true,
+
+    "**/vite.config.ts": true,
     "frontend/index.html": true,
-    "backend/src/db.ts": true,
-    "backend/src/server.ts": true,
-    "**/translations/translationUtils.ts": true,
     "frontend/public": true,
     "frontend/src/components/settings": true,
-    "frontend/src/utils": true
+    "frontend/src/utils": true,
+    "**/translations/translationUtils.ts": true,
+    "frontend/src/context": true,
+
+    "backend/src/db.ts": true,
+    "backend/src/server.ts": true,
+    "backend/src/middleware": true,
+    "backend/src/routes/health.ts": true,
+    "backend/src/app.ts": true,
+
+    "**/prisma.config.ts": true,
+    "**/prisma/migrations": true,
+    "**/src/generated": true
   }
 }

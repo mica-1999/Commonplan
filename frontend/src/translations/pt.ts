@@ -52,6 +52,7 @@ const translations = {
             AguardaAprovacao: "Aguarda aprovação",
             EmInstalacao: "Em instalação",
             Entregue: "Entregue",
+            Recusado: "Recusado",
         },
         camadas: "camadas",
         colisao: "colisão",
@@ -111,6 +112,7 @@ const translations = {
     notas: "Notas",
     notificacoes: "Notificações",
     sair: "Sair",
+    pendentes: "projetos a aguardar aprovação",
     },
     editor: {
         guardado: "guardado há 1 min",
@@ -190,6 +192,20 @@ const translations = {
         snapshotSelecionada: "Snapshot selecionada",
         abrir: "Abrir snapshot",
         abrirDesc: "Abre a snapshot para a visualizar e deixar notas (simulação da Realidade Mista).",
+    },
+    aprovacoes: {
+        titulo: "Pedidos de aprovação",
+        criado: "criado",
+        escolherGestor: "Escolher gestor",
+        escolhaGestor: "Escolha um gestor de projeto",
+        aprovar: "Aprovar",
+        recusar: "Recusar",
+        motivoPlaceholder: "Motivo da recusa",
+        confirmarRecusa: "Confirmar recusa",
+        indiqueMotivo: "Indique o motivo da recusa",
+        aprovado: "Projeto aprovado",
+        recusado: "Projeto recusado",
+        erro: "Não foi possível concluir a ação",
     },
 };
 

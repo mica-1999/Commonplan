@@ -74,11 +74,12 @@ model Sessao {
 
 // Estados do projeto (diagrama de estados)
 enum EstadoProjeto {
+  AguardaAprovacao
   EmPlaneamento
   EmValidacao
-  AguardaAprovacao
   EmInstalacao
   Entregue
+  Recusado
 }
 
 model Projeto {
@@ -87,6 +88,7 @@ model Projeto {
   estado       EstadoProjeto @default(EmPlaneamento)
   largura      Float         // metros
   comprimento  Float         // metros
+  motivoRecusa String?
   criadoEm     DateTime      @default(now())
   atualizadoEm DateTime      @updatedAt
 

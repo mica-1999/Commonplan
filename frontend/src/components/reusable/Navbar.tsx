@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { getPendentes } from '../../api/projetos';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -19,6 +21,17 @@ export default function Navbar() {
         await logout();
         navigate('/login');
     };
+
+    // Administrador: nº de projetos a aguardar aprovação
+    const [pendentes, setPendentes] = useState(0);
+
+    useEffect(() => {
+        if (utilizador?.papel !== 'Administrador') return;
+        const carregar = () => getPendentes().then(setPendentes).catch(() => {});
+        carregar();
+        window.addEventListener('pendentes-atualizados', carregar);
+        return () => window.removeEventListener('pendentes-atualizados', carregar);
+    }, [utilizador?.papel]);
 
     return (
         <header className="h-[88px] flex items-center justify-between px-8 bg-white border-b border-slate-200 dark:bg-gray-800 dark:border-gray-700">
@@ -57,11 +70,17 @@ export default function Navbar() {
             {/* Notificações + utilizador + sair */}
             <div className="flex items-center gap-4">
                 <button
+                    onClick={() => pendentes > 0 && navigate('/projetos')}
+                    title={pendentes > 0 ? `${pendentes} ${t('navbar.pendentes')}` : t('navbar.notificacoes')}
                     className="relative p-1 text-slate-800 hover:text-brand dark:text-gray-200 dark:hover:text-brand-dark cursor-pointer"
                     aria-label={t('navbar.notificacoes')}
                 >
                     <i className="ri-notification-3-line text-2xl"></i>
-                    <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-500"></span>
+                    {pendentes > 0 && (
+                        <span className="absolute -top-0.5 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-[10px] font-semibold leading-[18px] text-white text-center">
+                            {pendentes}
+                        </span>
+                    )}
                 </button>
 
                 <div className="flex items-center gap-3">

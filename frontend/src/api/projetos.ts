@@ -21,3 +21,29 @@ export async function criarProjeto(dados: { nome: string; clienteId: string; lar
     if (!res.ok) throw new Error("Erro ao criar projeto");
     return res.json();
 }
+
+export async function getPendentes(): Promise<number> {
+    const res = await fetch("/api/projetos/pendentes");
+    if (!res.ok) throw new Error("Erro ao carregar pendentes");
+    return (await res.json()).total;
+}
+
+export async function aprovarProjeto(id: string, gestorId?: string): Promise<Projeto> {
+    const res = await fetch(`/api/projetos/${id}/aprovar`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ gestorId }),
+    });
+    if (!res.ok) throw new Error("Erro ao aprovar");
+    return res.json();
+}
+
+export async function recusarProjeto(id: string, motivo: string): Promise<Projeto> {
+    const res = await fetch(`/api/projetos/${id}/recusar`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ motivo }),
+    });
+    if (!res.ok) throw new Error("Erro ao recusar");
+    return res.json();
+}

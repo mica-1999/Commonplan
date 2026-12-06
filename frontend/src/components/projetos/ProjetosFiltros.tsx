@@ -10,7 +10,7 @@ type Props = {
     setOrdem: (valor: OrdemProjetos) => void;
 };
 
-const estados: (EstadoProjeto | 'Todos')[] = ['Todos', 'EmPlaneamento', 'EmValidacao', 'AguardaAprovacao', 'EmInstalacao', 'Entregue'];
+const estados: (EstadoProjeto | 'Todos')[] = ['Todos', 'EmPlaneamento', 'EmValidacao', 'AguardaAprovacao', 'EmInstalacao', 'Entregue','Recusado'];
 
 const caixa = "h-[42px] rounded-lg border border-slate-200 bg-white text-sm text-slate-600 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300 focus:outline-none focus:border-brand dark:focus:border-brand-dark";
 

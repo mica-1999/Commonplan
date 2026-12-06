@@ -3,7 +3,7 @@ import { prisma } from "../db.js";
 
 export const SESSION_COOKIE = "commonplan_sessao";
 
-// Procura a sessão a partir do cookie e devolve o utilizador (ou null)
+// Procura a sessão a partir do cookie e devolve o utilizador
 export async function getUtilizadorDaSessao(req: Request) {
   const token = req.cookies?.[SESSION_COOKIE];
   if (!token) return null;
