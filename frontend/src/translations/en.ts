@@ -1,6 +1,5 @@
 import type pt from './pt';
 
-// Tipada a partir do pt.ts: se faltar uma chave aqui, o TypeScript dá erro
 const translations: typeof pt = {
     app: {
         subtitle: "Collaborative space planning and validation system",
@@ -40,10 +39,50 @@ const translations: typeof pt = {
         TecnicoDeEspecialidade: "Specialty Technician",
         ResponsavelPeloEspaco: "Space Owner",
     },
-    projetos: {
+        projetos: {
         title: "Projects",
+        subtitle: "{total} projects · {colisoes} with collisions to resolve",
+        novo: "New Project",
+        pesquisar: "Search project",
+        estado: "Status",
+        ordenar: "Sort",
+        ordens: { recentes: "Most recent", nome: "Name" },
+        estados: {
+            Todos: "All",
+            EmPlaneamento: "Planning",
+            EmValidacao: "In validation",
+            AguardaAprovacao: "Awaiting approval",
+            EmInstalacao: "Installing",
+            Entregue: "Delivered",
+        },
+        camadas: "layers",
+        colisao: "collision",
+        colisoes: "collisions",
         empty: "No projects yet",
-        logout: "Sign out",
+        semResultados: "No projects match the filters",
+        criadoHoje: "Created today",
+    },
+    novoProjeto: {
+        titulo: "New Project",
+        nome: "Project name",
+        nomePlaceholder: "E.g. Funchal Centre Office",
+        cliente: "Client (space owner)",
+        clientePlaceholder: "Choose client",
+        planta: "Floor plan",
+        emBranco: "Blank floor plan",
+        emBrancoDesc: "Start from scratch, with the space dimensions",
+        importar: "Import floor plan",
+        brevemente: "Coming soon",
+        largura: "Width",
+        comprimento: "Length",
+        cancelar: "Cancel",
+        criar: "Create project",
+        sucesso: "Project created successfully!",
+        erros: {
+            nome: "Enter the project name",
+            cliente: "Choose a client",
+            dimensao: "Invalid value",
+        },
     },
     themeSettings: {
         title: "Settings",
@@ -66,6 +105,12 @@ const translations: typeof pt = {
             portuguese: "Portuguese",
             english: "English",
         },
+    },
+    navbar: {
+        projetos: "Projects",
+        notas: "Notes",
+        notificacoes: "Notifications",
+        sair: "Log out",
     },
 };
 

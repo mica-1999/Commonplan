@@ -37,10 +37,50 @@ const translations = {
         TecnicoDeEspecialidade: "Técnico de Especialidade",
         ResponsavelPeloEspaco: "Responsável pelo Espaço",
     },
-    projetos: {
+        projetos: {
         title: "Projetos",
+        subtitle: "{total} projetos · {colisoes} com colisões para resolver",
+        novo: "Novo Projeto",
+        pesquisar: "Procurar projeto",
+        estado: "Estado",
+        ordenar: "Ordenar",
+        ordens: { recentes: "Mais recentes", nome: "Nome" },
+        estados: {
+            Todos: "Todos",
+            EmPlaneamento: "Em planeamento",
+            EmValidacao: "Em validação",
+            AguardaAprovacao: "Aguarda aprovação",
+            EmInstalacao: "Em instalação",
+            Entregue: "Entregue",
+        },
+        camadas: "camadas",
+        colisao: "colisão",
+        colisoes: "colisões",
         empty: "Ainda não há projetos",
-        logout: "Sair",
+        semResultados: "Nenhum projeto corresponde aos filtros",
+        criadoHoje: "Criado hoje",
+    },
+    novoProjeto: {
+        titulo: "Novo Projeto",
+        nome: "Nome do projeto",
+        nomePlaceholder: "Ex.: Escritório Funchal Centro",
+        cliente: "Cliente (responsável pelo espaço)",
+        clientePlaceholder: "Escolher cliente",
+        planta: "Planta",
+        emBranco: "Planta em branco",
+        emBrancoDesc: "Começar do zero, com as dimensões do espaço",
+        importar: "Importar planta",
+        brevemente: "Brevemente",
+        largura: "Largura",
+        comprimento: "Comprimento",
+        cancelar: "Cancelar",
+        criar: "Criar projeto",
+        sucesso: "Projeto criado com sucesso!",
+        erros: {
+            nome: "Indique o nome do projeto",
+            cliente: "Escolha um cliente",
+            dimensao: "Valor inválido",
+        },
     },
     themeSettings: {
         title: "Configurações",
@@ -64,6 +104,14 @@ const translations = {
             english: "Inglês",
         },
     },
+    navbar: {
+    projetos: "Projetos",
+    notas: "Notas",
+    notificacoes: "Notificações",
+    sair: "Sair",
+    },
 };
+
+
 
 export default translations;

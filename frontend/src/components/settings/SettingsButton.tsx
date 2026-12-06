@@ -48,7 +48,7 @@ export default function SettingsButton() {
         <>
             <div
                 className="
-                    fixed right-0 top-40 z-25
+                    fixed right-0 top-50 z-25
                     flex items-center justify-center w-12 h-10
                     pr-2
                     bg-brand text-white rounded-l-lg shadow-lg
