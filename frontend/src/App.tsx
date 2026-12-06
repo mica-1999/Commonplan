@@ -4,6 +4,8 @@ import SettingsButton from './components/settings/SettingsButton'
 import ProtectedRoute from './components/auth/ProtectedRoute'
 import LoginPage from './pages/Login'
 import Projetos from './pages/Projetos'
+import Editor from './pages/Editor';
+import Notas from './pages/Notas';
 
 function App() {
   return (
@@ -16,10 +18,13 @@ function App() {
         {/* Páginas que precisam de login para serem acedidas (faz a verificacao de sessao ativa)*/}
         <Route element={<ProtectedRoute />}>
           <Route path="/projetos" element={<Projetos />} />
+          <Route path="/projetos/:id" element={<Editor />} />
+          <Route path="/notas" element={<Notas />} />
         </Route>
 
         {/* Qualquer outro endereço → projetos (ou login, se não houver sessão) */}
         <Route path="*" element={<Navigate to="/projetos" replace />} />
+        
       </Routes>
       <SettingsButton />
     </>

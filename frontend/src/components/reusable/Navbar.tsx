@@ -31,7 +31,9 @@ export default function Navbar() {
                 </div>
 
                 <nav className="flex items-center gap-6">
-                    {navbarLinks.map((link) => (
+                    {navbarLinks
+                        .filter((link) => !link.papeis || (utilizador && link.papeis.includes(utilizador.papel)))
+                        .map((link) => (
                         <NavLink
                             key={link.to}
                             to={link.to}
@@ -44,7 +46,9 @@ export default function Navbar() {
                             }
                         >
                             <i className={`${link.icon} text-lg`}></i>
-                            <span className="hidden md:inline">{t(link.label)}</span>
+                            <span className="hidden md:inline">
+                                {link.id === 'projetos' && utilizador?.papel === 'ResponsavelPeloEspaco' ? t('cliente.title') : t(link.label)}
+                            </span>
                         </NavLink>
                     ))}
                 </nav>

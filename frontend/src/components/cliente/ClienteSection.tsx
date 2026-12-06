@@ -1,0 +1,64 @@
+import { useState } from 'react';
+import { useTheme } from '../../context/ThemeContext';
+import { clienteAtualMock, notasMock, projetosMock, snapshotsMock } from '../../data/layoutData';
+import ClienteProjetos from './ClienteProjetos';
+import ClienteNotas from './ClienteNotas';
+import ClienteSnapshots from './ClienteSnapshots';
+
+export default function ClienteSection() {
+    const { t } = useTheme();
+
+    // Só os projetos e notas deste cliente
+    const projetos = projetosMock.filter((p) => p.cliente === clienteAtualMock.empresa);
+    const notas = notasMock.filter((n) => projetos.some((p) => p.id === n.projetoId));
+
+    const [projetoId, setProjetoId] = useState<string | null>(projetos[0]?.id ?? null);
+    const projeto = projetos.find((p) => p.id === projetoId) ?? null;
+    const snapshots = snapshotsMock.filter((s) => s.projetoId === projetoId);
+
+    const varios = projetos.length > 1;
+    const correntes = notas.filter((n) => n.estado !== 'Tratada').length;
+
+    return (
+        <section className="px-8 py-10">
+            {/* Cabeçalho */}
+            <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
+                <div>
+                    <h1 className="text-2xl font-bold text-slate-800 dark:text-white">
+                        {varios ? t('cliente.title') : projeto?.nome}
+                    </h1>
+                    <p className="text-sm text-slate-500 dark:text-gray-400 mt-2">
+                        {t('cliente.subtitle')
+                            .replace('{snapshots}', String(varios ? snapshotsMock.filter((s) => projetos.some((p) => p.id === s.projetoId)).length : snapshots.length))
+                            .replace('{notas}', String(correntes))}
+                    </p>
+                </div>
+
+                <div className="flex items-center gap-3 px-4 py-2.5 rounded-lg border border-slate-200 bg-white dark:bg-gray-800 dark:border-gray-700">
+                    <span className="w-8 h-8 rounded-full flex items-center justify-center bg-orange-50 text-xs font-semibold text-orange-600 dark:bg-orange-500/15 dark:text-orange-300">
+                        {clienteAtualMock.empresa.split(' ').map((p) => p[0]).slice(0, 2).join('')}
+                    </span>
+                    <div>
+                        <p className="text-sm font-medium text-slate-800 dark:text-white">{clienteAtualMock.empresa}</p>
+                        <p className="text-xs text-slate-400">{t('papeis.ResponsavelPeloEspaco')}</p>
+                    </div>
+                </div>
+            </div>
+
+            {projetos.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-20 rounded-xl border-2 border-dashed border-slate-300 dark:border-gray-700 text-slate-500 dark:text-gray-400">
+                    <i className="ri-folder-open-line text-5xl mb-3"></i>
+                    <p>{t('cliente.semProjetos')}</p>
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 xl:grid-cols-[1fr_370px] gap-6 items-start">
+                    <div className="space-y-6 min-w-0">
+                        {varios && <ClienteProjetos projetos={projetos} projetoId={projetoId} setProjetoId={setProjetoId} />}
+                        <ClienteNotas notas={notas} mostrarProjeto={varios} />
+                    </div>
+                    {projeto && <ClienteSnapshots key={projeto.id} projeto={projeto} snapshots={snapshots} />}
+                </div>
+            )}
+        </section>
+    );
+}

@@ -1,0 +1,32 @@
+// Igual ao enum Especialidade do schema.prisma
+export type Especialidade = "Arquitetura" | "Eletricidade" | "Canalizacao" | "AVAC" | "Telecomunicacoes";
+
+export type TipoElemento =
+    | "Mesa" | "MesaReuniao" | "Cadeira" | "Armario" | "Balcao"
+    | "Tomada" | "Lavatorio" | "Extintor" | "Conduta" | "Router";
+
+export type Vista = "2D" | "3D";
+
+// Medidas em metros, posição a partir do canto superior esquerdo da planta
+export interface Elemento {
+    id: string;
+    nome: string;
+    tipo: TipoElemento;
+    camada: Especialidade;
+    x: number;
+    y: number;
+    largura: number;
+    profundidade: number;
+    altura: number;
+    rotacao: number;
+    areaId: string;
+}
+
+export interface Area {
+    id: string;
+    nome: string;
+    x: number;
+    y: number;
+    largura: number;
+    comprimento: number;
+}
