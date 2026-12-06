@@ -41,7 +41,7 @@ router.get("/", requireAuth, async (_req, res) => {
     : utilizador.papel === "GestorDeProjeto" ? { gestorId: utilizador.id }
     // O cliente não vê projetos por aprovar nem recusados
     : utilizador.papel === "ResponsavelPeloEspaco" ? { clienteId: utilizador.id, estado: { notIn: ["AguardaAprovacao", "Recusado"] } }
-    : {}; // projetista e técnicos: todos, até haver a tabela da equipa
+    : { membros: { some: { utilizadorId: utilizador.id } } }; // projetista e técnicos: só os projetos onde estão na equipa
 
   const projetos = await prisma.projeto.findMany({ where, include: incluirCliente, orderBy: { atualizadoEm: "desc" } });
   res.json(projetos.map(paraFrontend));
@@ -54,15 +54,23 @@ router.get("/pendentes", requireAuth, requirePapel("Administrador"), async (_req
   res.json({ total });
 });
 
-// GET /api/projetos/:id: um projeto (o cliente só pode abrir os seus)
+// GET /api/projetos/:id: um projeto (só quem tem acesso: admin, o gestor, o cliente ou a equipa)
 router.get("/:id", requireAuth, async (req, res) => {
   const utilizador = res.locals.utilizador;
   const p = await prisma.projeto.findUnique({ where: { id: String(req.params.id) }, include: incluirCliente });
 
-  if (!p || (utilizador.papel === "ResponsavelPeloEspaco" && p.clienteId !== utilizador.id)) {
+  const papel = utilizador.papel;
+  const temAcesso =
+    papel === "Administrador" ||
+    (papel === "GestorDeProjeto" && p?.gestorId === utilizador.id) ||
+    (papel === "ResponsavelPeloEspaco" && p?.clienteId === utilizador.id) ||
+    (p && (await prisma.projetoMembro.findUnique({ where: { projetoId_utilizadorId: { projetoId: p.id, utilizadorId: utilizador.id } } })));
+
+  if (!p || !temAcesso) {
     res.status(404).json({ error: "Projeto não encontrado" });
     return;
   }
+
   res.json(paraFrontend(p));
 });
 
@@ -92,8 +100,9 @@ router.post("/", requireAuth, requirePapel("Administrador", "GestorDeProjeto", "
       comprimento: c,
       estado: "AguardaAprovacao",
       clienteId,
-      // Se for o gestor a criar, fica dele; senão o admin atribui um ao aprovar
       gestorId: utilizador.papel === "GestorDeProjeto" ? utilizador.id : null,
+      // O técnico que cria o projeto entra logo na equipa
+      ...(utilizador.papel === "TecnicoDeEspecialidade" ? { membros: { create: { utilizadorId: utilizador.id } } } : {}),
     },
     include: incluirCliente,
   });

@@ -50,6 +50,7 @@ model Utilizador {
   empresa       String?        // só para clientes (responsável pelo espaço)
   projetosCliente Projeto[] @relation("ClienteProjeto")
   projetosGestor  Projeto[] @relation("GestorProjeto")
+  membroDe        ProjetoMembro[]
 
   // Relações
   sessoes Sessao[]
@@ -96,6 +97,18 @@ model Projeto {
   cliente      Utilizador    @relation("ClienteProjeto", fields: [clienteId], references: [id])
   gestorId     String?
   gestor       Utilizador?   @relation("GestorProjeto", fields: [gestorId], references: [id])
+  membros      ProjetoMembro[]
+}
+
+// Equipa do projeto: projetistas e técnicos que trabalham nele (gerida pelo gestor)
+model ProjetoMembro {
+  projetoId    String
+  projeto      Projeto    @relation(fields: [projetoId], references: [id], onDelete: Cascade)
+  utilizadorId String
+  utilizador   Utilizador @relation(fields: [utilizadorId], references: [id], onDelete: Cascade)
+  adicionadoEm DateTime   @default(now())
+
+  @@id([projetoId, utilizadorId]) // cada pessoa só entra uma vez em cada projeto
 }
 
 

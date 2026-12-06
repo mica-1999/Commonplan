@@ -39,9 +39,17 @@ export default function EditorSection() {
 
     const colisoes = 0; // deteção de colisões
 
+    if (!projeto) {
+        return (
+            <div className="flex items-center justify-center h-[calc(100vh-88px)]">
+                <i className="ri-loader-4-line text-3xl text-brand animate-spin dark:text-brand-dark"></i>
+            </div>
+        );
+    }
+
     return (
         <div className="flex flex-col h-[calc(100vh-88px)]">
-            {projeto && <EditorBarra projeto={projeto} vista={vista} setVista={setVista} colisoes={colisoes} />}
+            <EditorBarra projeto={projeto} vista={vista} setVista={setVista} colisoes={colisoes} />
 
             <div className="flex-1 grid grid-cols-[260px_1fr_290px] min-h-0">
                 <CamadasPainel

@@ -55,7 +55,8 @@ O site está alojado no Azure e é **atualizado automaticamente** sempre que alg
 
 | Funcionalidade | Estado |
 |---|:---:|
-| Autenticação e papéis (gestor, projetista, técnico, cliente) | ✅ |
+| Autenticação e papéis (administrador, gestor, projetista, técnico, cliente) | ✅ |
+| Aprovação de projetos pelo administrador: pedido ao criar, aprovar ou recusar com motivo | ✅ |
 | Deteção de colisões em 2D, por sobreposição de elementos (versão simples do RF-VC-19.1) | ⬜ |
 | Formulário para criar notas na web, que simula o cliente | ⬜ |
 | Biblioteca interna de elementos genéricos (mesa, cadeira, tomada, ponto de rede, extintor…) | ⬜ |

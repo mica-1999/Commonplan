@@ -6,11 +6,7 @@ export default function ProtectedRoute() {
     const { utilizador, aCarregar } = useAuth();
 
     if (aCarregar) {
-        return (
-            <div className="w-screen h-screen flex items-center justify-center">
-                <span className="w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin dark:border-brand-dark dark:border-t-transparent"></span>
-            </div>
-        );
+        return <div className="min-h-screen bg-slate-50 dark:bg-gray-900"></div>;
     }
 
     if (!utilizador) {

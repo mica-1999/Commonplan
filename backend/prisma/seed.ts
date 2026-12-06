@@ -18,6 +18,8 @@ const utilizadores: { nome: string; email: string; papel: Papel; especialidade?:
   { nome: "Técnico Canalização", email: "canalizacao@commonplan.pt", papel: "TecnicoDeEspecialidade", especialidade: "Canalizacao" },
   { nome: "Administrador", email: "admin@commonplan.pt", papel: "Administrador" },
   { nome: "Marta Gestora", email: "gestor2@commonplan.pt", papel: "GestorDeProjeto" },
+  { nome: "Técnico AVAC", email: "avac@commonplan.pt", papel: "TecnicoDeEspecialidade", especialidade: "AVAC" },
+  { nome: "Técnico Telecomunicações", email: "telecom@commonplan.pt", papel: "TecnicoDeEspecialidade", especialidade: "Telecomunicacoes" },
 
   // Clientes (responsável pelo espaço)
   { nome: "Ana Sousa", email: "cliente@commonplan.pt", papel: "ResponsavelPeloEspaco", empresa: "Atlântico Seguros" },
@@ -37,6 +39,14 @@ const projetos: { id: string; nome: string; estado: EstadoProjeto; largura: numb
   { id: "p5", nome: "Restaurante Lido", estado: "EmPlaneamento", largura: 16, comprimento: 10, cliente: "carla@gruposabores.pt", gestor: "gestor2@commonplan.pt" },
   { id: "p6", nome: "Biblioteca UMa - Piso 3", estado: "Entregue", largura: 30, comprimento: 20, cliente: "luis@uma.pt", gestor: "gestor2@commonplan.pt" },
 ];
+
+// Equipa de cada projeto (p4 e p6 ficam sem equipa para se ver o filtro)
+const equipas: Record<string, string[]> = {
+  p1: ["projetista@commonplan.pt", "eletricidade@commonplan.pt", "canalizacao@commonplan.pt", "avac@commonplan.pt", "telecom@commonplan.pt"],
+  p2: ["projetista@commonplan.pt", "eletricidade@commonplan.pt"],
+  p3: ["projetista@commonplan.pt"],
+  p5: ["projetista@commonplan.pt", "eletricidade@commonplan.pt", "canalizacao@commonplan.pt"],
+};
 
 async function main() {
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
@@ -60,6 +70,20 @@ async function main() {
     await prisma.projeto.upsert({ where: { id: p.id }, update: dados, create: { id: p.id, ...dados } });
   }
   console.log(`${projetos.length} projetos de demonstração prontos`);
+
+
+  // ---------- Equipas ----------
+  for (const [projetoId, emails] of Object.entries(equipas)) {
+    for (const email of emails) {
+      const u = await prisma.utilizador.findUniqueOrThrow({ where: { email } });
+      await prisma.projetoMembro.upsert({
+        where: { projetoId_utilizadorId: { projetoId, utilizadorId: u.id } },
+        update: {},
+        create: { projetoId, utilizadorId: u.id },
+      });
+    }
+  }
+  console.log("Equipas dos projetos prontas");
 }
 
 main()
