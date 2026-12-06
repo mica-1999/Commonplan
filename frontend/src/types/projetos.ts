@@ -1,3 +1,6 @@
+import type { Papel } from "./auth";
+import type { Especialidade } from "./editor";
+
 export type EstadoProjeto =
     | "AguardaAprovacao"
     | "EmPlaneamento"
@@ -21,5 +24,12 @@ export interface Projeto {
     gestor?: string | null;
     motivoRecusa?: string | null;
     criadoEm?: string;
+}
+
+export interface Membro {
+    id: string;
+    nome: string;
+    papel: Papel;
+    especialidade: Especialidade | null;
 }
 

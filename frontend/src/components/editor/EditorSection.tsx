@@ -7,6 +7,7 @@ import { elementosMock, camadasEditor } from '../../data/layoutData';
 import type { Elemento, Especialidade, Vista } from '../../types/editor';
 import EditorBarra from './EditorBarra'; 
 import CamadasPainel from './CamadasPainel';
+import EquipaModal from './EquipaModal';
 
 export default function EditorSection() {
     const { id } = useParams();
@@ -25,6 +26,9 @@ export default function EditorSection() {
     const [camadasVisiveis, setCamadasVisiveis] = useState<Record<Especialidade, boolean>>(
         Object.fromEntries(camadasEditor.map((c) => [c.id, true])) as Record<Especialidade, boolean>
     );
+
+    const [equipaAberta, setEquipaAberta] = useState(false);
+    const podeGerirEquipa = utilizador?.papel === 'GestorDeProjeto' || utilizador?.papel === 'Administrador';
 
     const toggleCamada = (camada: Especialidade) =>
     setCamadasVisiveis((anterior) => ({ ...anterior, [camada]: !anterior[camada] }));
@@ -49,7 +53,7 @@ export default function EditorSection() {
 
     return (
         <div className="flex flex-col h-[calc(100vh-88px)]">
-            <EditorBarra projeto={projeto} vista={vista} setVista={setVista} colisoes={colisoes} />
+            <EditorBarra projeto={projeto} vista={vista} setVista={setVista} colisoes={colisoes} podeGerirEquipa={podeGerirEquipa} onEquipa={() => setEquipaAberta(true)} />
 
             <div className="flex-1 grid grid-cols-[260px_1fr_290px] min-h-0">
                 <CamadasPainel
@@ -64,6 +68,7 @@ export default function EditorSection() {
                 {/* Passo 4: PropriedadesPainel */}
                 <aside className="bg-white border-l border-slate-200 dark:bg-gray-800 dark:border-gray-700"></aside>
             </div>
+            <EquipaModal aberto={equipaAberta} fechar={() => setEquipaAberta(false)} projetoId={projeto.id} />
         </div>
     );
 }

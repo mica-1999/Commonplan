@@ -8,9 +8,11 @@ type Props = {
     vista: Vista;
     setVista: (v: Vista) => void;
     colisoes: number;
+    podeGerirEquipa: boolean;
+    onEquipa: () => void;
 };
 
-export default function EditorBarra({ projeto, vista, setVista, colisoes }: Props) {
+export default function EditorBarra({ projeto, vista, setVista, colisoes, podeGerirEquipa, onEquipa }: Props) {
     const navigate = useNavigate();
     const { t } = useTheme();
     const temColisoes = colisoes > 0;
@@ -60,6 +62,12 @@ export default function EditorBarra({ projeto, vista, setVista, colisoes }: Prop
                         ? `${colisoes} ${t(colisoes === 1 ? 'editor.colisaoAtiva' : 'editor.colisoesAtivas')}`
                         : t('editor.semColisoes')}
                 </span>
+
+                {podeGerirEquipa && (
+                    <button onClick={onEquipa} className="flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 text-[13px] font-medium text-slate-600 hover:bg-slate-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 cursor-pointer">
+                        <i className="ri-team-line"></i>{t('equipa.botao')}
+                    </button>
+                )}
 
                 <button className="flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 text-[13px] font-medium text-slate-600 hover:bg-slate-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 cursor-pointer">
                     <i className="ri-history-line"></i>{t('editor.snapshots')}

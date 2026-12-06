@@ -209,6 +209,21 @@ const translations: typeof pt = {
         recusado: "Project refused",
         erro: "Could not complete the action",
     },
+    equipa: {
+        botao: "Team",
+        titulo: "Project team",
+        subtitulo: "Designers and technicians working on this project",
+        pesquisar: "Search person or specialty...",
+        semResultados: "No one found",
+        membros: "Members",
+        vazia: "No one in the team yet",
+        remover: "Remove",
+        cancelar: "Cancel",
+        guardar: "Save team",
+        guardada: "Team saved",
+        erroCarregar: "Could not load the team",
+        erroGuardar: "Could not save the team",
+    },
 };
 
 export default translations;

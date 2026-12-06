@@ -24,4 +24,15 @@ router.get("/gestores", requireAuth, async (_req, res) => {
   res.json(gestores);
 });
 
+// GET /api/utilizadores/equipa: projetistas e técnicos (para escolher a equipa de um projeto)
+router.get("/equipa", requireAuth, async (_req, res) => {
+  const pessoas = await prisma.utilizador.findMany({
+    where: { papel: { in: ["Projetista", "TecnicoDeEspecialidade"] }, ativo: true },
+    select: { id: true, nome: true, papel: true, especialidade: true },
+    orderBy: { nome: "asc" },
+  });
+  res.json(pessoas);
+});
+
+
 export default router;

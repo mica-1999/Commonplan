@@ -33,6 +33,25 @@ const incluirCliente = {
 
 const DIMENSAO_MAX = 500; // metros
 
+// Quem pode abrir um projeto: admin, o seu gestor, o seu cliente ou alguém da equipa
+async function temAcesso(utilizador: { id: string; papel: string }, p: { id: string; gestorId: string | null; clienteId: string }) {
+  if (utilizador.papel === "Administrador") return true;
+  if (utilizador.papel === "GestorDeProjeto") return p.gestorId === utilizador.id;
+  if (utilizador.papel === "ResponsavelPeloEspaco") return p.clienteId === utilizador.id;
+  const membro = await prisma.projetoMembro.findUnique({ where: { projetoId_utilizadorId: { projetoId: p.id, utilizadorId: utilizador.id } } });
+  return !!membro;
+}
+
+// Equipa de um projeto, no formato do frontend
+async function listarMembros(projetoId: string) {
+  const membros = await prisma.projetoMembro.findMany({
+    where: { projetoId },
+    include: { utilizador: { select: { id: true, nome: true, papel: true, especialidade: true } } },
+    orderBy: { adicionadoEm: "asc" },
+  });
+  return membros.map((m) => m.utilizador);
+}
+
 // GET /api/projetos: lista de projetos (cada papel vê os seus; o admin vê todos)
 router.get("/", requireAuth, async (_req, res) => {
   const utilizador = res.locals.utilizador;
@@ -59,14 +78,7 @@ router.get("/:id", requireAuth, async (req, res) => {
   const utilizador = res.locals.utilizador;
   const p = await prisma.projeto.findUnique({ where: { id: String(req.params.id) }, include: incluirCliente });
 
-  const papel = utilizador.papel;
-  const temAcesso =
-    papel === "Administrador" ||
-    (papel === "GestorDeProjeto" && p?.gestorId === utilizador.id) ||
-    (papel === "ResponsavelPeloEspaco" && p?.clienteId === utilizador.id) ||
-    (p && (await prisma.projetoMembro.findUnique({ where: { projetoId_utilizadorId: { projetoId: p.id, utilizadorId: utilizador.id } } })));
-
-  if (!p || !temAcesso) {
+  if (!p || !(await temAcesso(utilizador, p))) {
     res.status(404).json({ error: "Projeto não encontrado" });
     return;
   }
@@ -158,5 +170,48 @@ router.patch("/:id/recusar", requireAuth, requirePapel("Administrador"), async (
   });
   res.json(paraFrontend(p));
 });
+
+// GET /api/projetos/:id/membros: equipa do projeto
+router.get("/:id/membros", requireAuth, async (req, res) => {
+  const p = await prisma.projeto.findUnique({ where: { id: String(req.params.id) } });
+  if (!p || !(await temAcesso(res.locals.utilizador, p))) {
+    res.status(404).json({ error: "Projeto não encontrado" });
+    return;
+  }
+  res.json(await listarMembros(p.id));
+});
+
+// PUT /api/projetos/:id/membros: o gestor do projeto (ou o admin) define a equipa
+// Recebe a lista completa de ids; só entram projetistas e técnicos
+router.put("/:id/membros", requireAuth, requirePapel("Administrador", "GestorDeProjeto"), async (req, res) => {
+  const utilizador = res.locals.utilizador;
+  const p = await prisma.projeto.findUnique({ where: { id: String(req.params.id) } });
+  if (!p || (utilizador.papel === "GestorDeProjeto" && p.gestorId !== utilizador.id)) {
+    res.status(404).json({ error: "Projeto não encontrado" });
+    return;
+  }
+
+  const ids: unknown = req.body?.utilizadorIds;
+  if (!Array.isArray(ids)) {
+    res.status(400).json({ error: "Lista inválida" });
+    return;
+  }
+
+  const validos = await prisma.utilizador.findMany({
+    where: { id: { in: ids.map(String) }, papel: { in: ["Projetista", "TecnicoDeEspecialidade"] }, ativo: true },
+    select: { id: true },
+  });
+  const idsValidos = validos.map((v) => v.id);
+
+  // Remove quem saiu e acrescenta quem entrou
+  await prisma.$transaction([
+    prisma.projetoMembro.deleteMany({ where: { projetoId: p.id, utilizadorId: { notIn: idsValidos } } }),
+    prisma.projetoMembro.createMany({ data: idsValidos.map((id) => ({ projetoId: p.id, utilizadorId: id })), skipDuplicates: true }),
+    prisma.projeto.update({ where: { id: p.id }, data: { atualizadoEm: new Date() } }),
+  ]);
+
+  res.json(await listarMembros(p.id));
+});
+
 
 export default router;

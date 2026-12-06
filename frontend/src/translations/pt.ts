@@ -207,6 +207,21 @@ const translations = {
         recusado: "Projeto recusado",
         erro: "Não foi possível concluir a ação",
     },
+    equipa: {
+        botao: "Equipa",
+        titulo: "Equipa do projeto",
+        subtitulo: "Projetistas e técnicos que trabalham neste projeto",
+        pesquisar: "Procurar pessoa ou especialidade...",
+        semResultados: "Ninguém encontrado",
+        membros: "Membros",
+        vazia: "Ainda não há ninguém na equipa",
+        remover: "Remover",
+        cancelar: "Cancelar",
+        guardar: "Guardar equipa",
+        guardada: "Equipa guardada",
+        erroCarregar: "Não foi possível carregar a equipa",
+        erroGuardar: "Não foi possível guardar a equipa",
+    },
 };
 
 
