@@ -47,6 +47,10 @@ model Utilizador {
   ativo         Boolean        @default(true)
   criadoEm      DateTime       @default(now())
 
+  empresa       String?        // só para clientes (responsável pelo espaço)
+  projetosCliente Projeto[] @relation("ClienteProjeto")
+  projetosGestor  Projeto[] @relation("GestorProjeto")
+
   // Relações
   sessoes Sessao[]
 }
@@ -65,8 +69,32 @@ model Sessao {
 
 
 // =====================================================================
-//  PROJETOS (fazer depois)
+//  PROJETOS
 // =====================================================================
+
+// Estados do projeto (diagrama de estados)
+enum EstadoProjeto {
+  EmPlaneamento
+  EmValidacao
+  AguardaAprovacao
+  EmInstalacao
+  Entregue
+}
+
+model Projeto {
+  id           String        @id @default(uuid())
+  nome         String
+  estado       EstadoProjeto @default(EmPlaneamento)
+  largura      Float         // metros
+  comprimento  Float         // metros
+  criadoEm     DateTime      @default(now())
+  atualizadoEm DateTime      @updatedAt
+
+  clienteId    String
+  cliente      Utilizador    @relation("ClienteProjeto", fields: [clienteId], references: [id])
+  gestorId     String
+  gestor       Utilizador    @relation("GestorProjeto", fields: [gestorId], references: [id])
+}
 
 
 // =====================================================================

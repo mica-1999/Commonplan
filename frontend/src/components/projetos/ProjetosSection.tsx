@@ -1,22 +1,34 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { getProjetos } from '../../api/projetos';
+import { showToast } from '../reusable/Toasters';
 import { useTheme } from '../../context/ThemeContext';
-import { projetosMock } from '../../data/layoutData';
 import type { EstadoProjeto, OrdemProjetos, Projeto } from '../../types/projetos';
 import NovoProjetoModal from './NovoProjetoModal';
 import ProjetosFiltros from './ProjetosFiltros';
 import ProjetosLista from './ProjetosLista';
 
 export default function ProjetosSection() {
-    const { t } = useTheme();
+    const { t, theme } = useTheme();
 
-    // Estado dos filtros: vive aqui e é partilhado pelos dois filhos
+    // Estado dos filtros
     const [pesquisa, setPesquisa] = useState('');
     const [estado, setEstado] = useState<EstadoProjeto | 'Todos'>('Todos');
     const [ordem, setOrdem] = useState<OrdemProjetos>('recentes');
 
-    const [projetos, setProjetos] = useState<Projeto[]>(projetosMock);
+    const [projetos, setProjetos] = useState<Projeto[]>([]);
+    const [aCarregar, setACarregar] = useState(true);
+    
     const [modalAberto, setModalAberto] = useState(false);
     const comColisoes = projetos.filter((p) => p.colisoes > 0).length;
+
+    // Vai buscar os projetos ao backend quando a página abre
+    useEffect(() => {
+        getProjetos()
+            .then(setProjetos)
+            .catch(() => showToast('error', t('projetos.erroCarregar'), theme))
+            .finally(() => setACarregar(false));
+    }, []);
+
 
     return (
         <section className="px-8 py-10">
@@ -41,7 +53,13 @@ export default function ProjetosSection() {
                 ordem={ordem} setOrdem={setOrdem}
             />
 
-            <ProjetosLista projetos={projetos} pesquisa={pesquisa} estado={estado} ordem={ordem} />
+            {aCarregar ? (
+                <div className="flex justify-center py-20">
+                    <i className="ri-loader-4-line text-3xl text-brand animate-spin dark:text-brand-dark"></i>
+                </div>
+            ) : (
+                <ProjetosLista projetos={projetos} pesquisa={pesquisa} estado={estado} ordem={ordem} />
+            )}
 
             <NovoProjetoModal
                 aberto={modalAberto}

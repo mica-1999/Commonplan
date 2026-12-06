@@ -59,6 +59,8 @@ const translations = {
         empty: "Ainda não há projetos",
         semResultados: "Nenhum projeto corresponde aos filtros",
         criadoHoje: "Criado hoje",
+        atualizado: "Atualizado",
+        erroCarregar: "Não foi possível carregar os projetos"
     },
     novoProjeto: {
         titulo: "Novo Projeto",

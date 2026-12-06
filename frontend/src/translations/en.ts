@@ -61,6 +61,8 @@ const translations: typeof pt = {
         empty: "No projects yet",
         semResultados: "No projects match the filters",
         criadoHoje: "Created today",
+        atualizado: "Updated",
+        erroCarregar: "Could not load projects"
     },
     novoProjeto: {
         titulo: "New Project",

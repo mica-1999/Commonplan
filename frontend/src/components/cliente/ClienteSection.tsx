@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTheme } from '../../context/ThemeContext';
-import { clienteAtualMock, notasMock, projetosMock, snapshotsMock } from '../../data/layoutData';
+import { getProjetos } from '../../api/projetos';
+import { notasMock, snapshotsMock } from '../../data/layoutData';
+import type { Projeto } from '../../types/projetos';
 import ClienteProjetos from './ClienteProjetos';
 import ClienteNotas from './ClienteNotas';
 import ClienteSnapshots from './ClienteSnapshots';
@@ -8,18 +10,37 @@ import ClienteSnapshots from './ClienteSnapshots';
 export default function ClienteSection() {
     const { t } = useTheme();
 
-    // Só os projetos e notas deste cliente
-    const projetos = projetosMock.filter((p) => p.cliente === clienteAtualMock.empresa);
-    const notas = notasMock.filter((n) => projetos.some((p) => p.id === n.projetoId));
+    // O backend já só devolve os projetos deste cliente
+    const [projetos, setProjetos] = useState<Projeto[]>([]);
+    const [projetoId, setProjetoId] = useState<string | null>(null);
+    const [aCarregar, setACarregar] = useState(true);
 
-    const [projetoId, setProjetoId] = useState<string | null>(projetos[0]?.id ?? null);
+    const notas = notasMock.filter((n) => projetos.some((p) => p.id === n.projetoId));
     const projeto = projetos.find((p) => p.id === projetoId) ?? null;
+    const empresa = projetos[0]?.cliente ?? '';
     const snapshots = snapshotsMock.filter((s) => s.projetoId === projetoId);
 
     const varios = projetos.length > 1;
     const correntes = notas.filter((n) => n.estado !== 'Tratada').length;
 
+    useEffect(() => {
+        getProjetos()
+            .then((lista) => {
+                setProjetos(lista);
+                setProjetoId(lista[0]?.id ?? null);
+            })
+            .finally(() => setACarregar(false));
+    }, []);
+
+    if (aCarregar) {
+        return (
+            <div className="flex justify-center py-20">
+                <i className="ri-loader-4-line text-3xl text-brand animate-spin dark:text-brand-dark"></i>
+            </div>
+        );
+    }
     return (
+        
         <section className="px-8 py-10">
             {/* Cabeçalho */}
             <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
@@ -36,10 +57,10 @@ export default function ClienteSection() {
 
                 <div className="flex items-center gap-3 px-4 py-2.5 rounded-lg border border-slate-200 bg-white dark:bg-gray-800 dark:border-gray-700">
                     <span className="w-8 h-8 rounded-full flex items-center justify-center bg-orange-50 text-xs font-semibold text-orange-600 dark:bg-orange-500/15 dark:text-orange-300">
-                        {clienteAtualMock.empresa.split(' ').map((p) => p[0]).slice(0, 2).join('')}
+                        {empresa.split(' ').map((p) => p[0]).slice(0, 2).join('')}
                     </span>
                     <div>
-                        <p className="text-sm font-medium text-slate-800 dark:text-white">{clienteAtualMock.empresa}</p>
+                        <p className="text-sm font-medium text-slate-800 dark:text-white">{empresa}</p>
                         <p className="text-xs text-slate-400">{t('papeis.ResponsavelPeloEspaco')}</p>
                     </div>
                 </div>

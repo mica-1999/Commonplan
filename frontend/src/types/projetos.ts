@@ -15,8 +15,9 @@ export interface Projeto {
     colisoes: number;
     camadas: number;
     atualizadoEm: string; 
-    atualizado: string;   
+    atualizado?: string;  
     largura?: number;     
     comprimento?: number; 
+    
 }
 

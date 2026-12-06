@@ -1,7 +1,9 @@
-import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { getProjeto } from '../../api/projetos';
+import type { Projeto } from '../../types/projetos';
 import { useAuth } from '../../context/AuthContext';
-import { projetosMock, elementosMock, areasMock, camadasEditor } from '../../data/layoutData';
+import { elementosMock, camadasEditor } from '../../data/layoutData';
 import type { Elemento, Especialidade, Vista } from '../../types/editor';
 import EditorBarra from './EditorBarra'; 
 import CamadasPainel from './CamadasPainel';
@@ -10,11 +12,15 @@ export default function EditorSection() {
     const { id } = useParams();
     const { utilizador } = useAuth();
 
-    const projeto = projetosMock.find((p) => p.id === id) ?? projetosMock[0];
+    const navigate = useNavigate();
+    const [projeto, setProjeto] = useState<Projeto | null>(null);
 
-    const [elementos, setElementos] = useState<Elemento[]>(elementosMock);
-    const [areas] = useState(areasMock);
-    const [selecionadoId, setSelecionadoId] = useState<string | null>(null);
+    useEffect(() => {
+        if (!id) return;
+        getProjeto(id).then(setProjeto).catch(() => navigate('/projetos'));
+    }, [id]);
+
+    const [elementos] = useState<Elemento[]>(elementosMock);
     const [vista, setVista] = useState<Vista>('2D');
     const [camadasVisiveis, setCamadasVisiveis] = useState<Record<Especialidade, boolean>>(
         Object.fromEntries(camadasEditor.map((c) => [c.id, true])) as Record<Especialidade, boolean>
@@ -35,7 +41,7 @@ export default function EditorSection() {
 
     return (
         <div className="flex flex-col h-[calc(100vh-88px)]">
-            <EditorBarra projeto={projeto} vista={vista} setVista={setVista} colisoes={colisoes} />
+            {projeto && <EditorBarra projeto={projeto} vista={vista} setVista={setVista} colisoes={colisoes} />}
 
             <div className="flex-1 grid grid-cols-[260px_1fr_290px] min-h-0">
                 <CamadasPainel

@@ -1,6 +1,8 @@
+import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../../context/ThemeContext';
 import { estadoStyles } from '../../data/layoutData';
 import type { EstadoProjeto, OrdemProjetos, Projeto } from '../../types/projetos';
+import { tempoRelativo } from '../../utils/tempo';
 
 type Props = {
     projetos: Projeto[];
@@ -10,7 +12,8 @@ type Props = {
 };
 
 export default function ProjetosLista({ projetos, pesquisa, estado, ordem }: Props) {
-    const { t } = useTheme();
+    const { t, language  } = useTheme();
+    const navigate = useNavigate();
 
     // Aplica os filtros recebidos da secção
     const termo = pesquisa.trim().toLowerCase();
@@ -36,6 +39,7 @@ export default function ProjetosLista({ projetos, pesquisa, estado, ordem }: Pro
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             {visiveis.map((p) => (
                 <article
+                    onClick={() => navigate(`/projetos/${p.id}`)}
                     key={p.id}
                     className="rounded-lg border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden dark:bg-gray-800 dark:border-gray-700"
                 >
@@ -78,7 +82,7 @@ export default function ProjetosLista({ projetos, pesquisa, estado, ordem }: Pro
                                 <i className="ri-stack-line text-base"></i>
                                 {p.camadas} {t('projetos.camadas')}
                             </span>
-                            <span>{p.atualizado}</span>
+                            <span>{t('projetos.atualizado')} {tempoRelativo(p.atualizadoEm, language)}</span>
                         </div>
                     </div>
                 </article>

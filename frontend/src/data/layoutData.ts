@@ -1,5 +1,5 @@
 import type { Language, ThemeMode } from "../types/theme";
-import type { EstadoProjeto, Projeto } from "../types/projetos";
+import type { EstadoProjeto } from "../types/projetos";
 import type { Area, Elemento, Especialidade, TipoElemento } from "../types/editor";
 import type { EstadoNota, Nota } from "../types/notas";
 import type { EstadoNotaCliente, Snapshot } from "../types/cliente";
@@ -20,15 +20,6 @@ export const navbarLinks: { id: string; to: string; icon: string; label: string;
     { id: "projetos", to: "/projetos", icon: "ri-folder-line", label: "navbar.projetos" },
     { id: "notas", to: "/notas", icon: "ri-sticky-note-line", label: "navbar.notas", papeis: ["Administrador", "GestorDeProjeto", "Projetista", "TecnicoDeEspecialidade"] }
 ]
-
-export const projetosMock: Projeto[] = [
-    { id: "1", nome: "Escritório Funchal Centro", cliente: "Atlântico Seguros", estado: "EmPlaneamento", colisoes: 0, camadas: 4, atualizadoEm: "2026-12-06T16:00:00", atualizado: "Atualizado há 2h" },
-    { id: "2", nome: "Loja Rua Direita", cliente: "Madeira Fashion", estado: "EmValidacao", colisoes: 2, camadas: 3, atualizadoEm: "2026-12-05T10:00:00", atualizado: "Atualizado ontem" },
-    { id: "3", nome: "Clínica Santo António", cliente: "Saúde+Lda", estado: "AguardaAprovacao", colisoes: 0, camadas: 0, atualizadoEm: "2026-12-06T09:00:00", atualizado: "Criado hoje" },
-    { id: "4", nome: "Cowork Marina", cliente: "Nómade Spaces", estado: "EmInstalacao", colisoes: 0, camadas: 5, atualizadoEm: "2026-12-03T12:00:00", atualizado: "Atualizado há 3 dias" },
-    { id: "5", nome: "Restaurante Lido", cliente: "Grupo Sabores", estado: "EmPlaneamento", colisoes: 1, camadas: 4, atualizadoEm: "2026-12-06T13:00:00", atualizado: "Atualizado há 5h" },
-    { id: "6", nome: "Biblioteca UMa - Piso 3", cliente: "Universidade da Madeira", estado: "Entregue", colisoes: 0, camadas: 5, atualizadoEm: "2026-11-26T12:00:00", atualizado: "Entregue a 26/11" },
-];
 
 export const estadoStyles: Record<EstadoProjeto, { badge: string; dot: string }> = {
     EmPlaneamento: { badge: "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300", dot: "bg-blue-700 dark:bg-blue-300" },
@@ -109,12 +100,12 @@ const criada = (por: string, quando: string) => ({ texto: "Criada em Realidade M
 const encaminhada = (quando: string) => ({ texto: "Encaminhada automaticamente para o gestor", quando, por: "Sistema" })
 
 export const notasMock: Nota[] = [
-    { id: 1, titulo: "Tomada junto à secretária 3", mensagem: "Preciso de uma tomada dupla no chão, junto à secretária 3, para ligar o monitor e o portátil sem cabos a atravessar o corredor.", projetoId: "1", projeto: "Escritório Funchal Centro", especialidade: "Eletricidade", local: "Ponto", localDesc: "Open space", estado: "PorAtribuir", recebidaEm: "2026-12-06T15:12:00", recebida: "há 25 min", autor: "Ana Sousa", empresa: "Atlântico Seguros", snapshot: "Snapshot v4", historico: [encaminhada("hoje, 15:12"), criada("Ana Sousa", "hoje, 15:12")] },
-    { id: 2, titulo: "Mover lavatório para a parede", mensagem: "O lavatório fica no meio da copa. Seria melhor encostado à parede do fundo.", projetoId: "1", projeto: "Escritório Funchal Centro", especialidade: "Canalizacao", local: "Elemento", localDesc: "Lavatório", estado: "PorAtribuir", recebidaEm: "2026-12-06T14:57:00", recebida: "há 40 min", autor: "Ana Sousa", empresa: "Atlântico Seguros", snapshot: "Snapshot v4", historico: [encaminhada("hoje, 14:57"), criada("Ana Sousa", "hoje, 14:57")] },
-    { id: 3, titulo: "Saída de ar por cima da mesa", mensagem: "A saída de ar fica mesmo por cima da mesa de reunião. Dá para a afastar um pouco?", projetoId: "1", projeto: "Escritório Funchal Centro", especialidade: "AVAC", local: "Ponto", localDesc: "Sala de reuniões", estado: "PorAtribuir", recebidaEm: "2026-12-06T14:30:00", recebida: "há 1 h", autor: "Ana Sousa", empresa: "Atlântico Seguros", snapshot: "Snapshot v4", historico: [encaminhada("hoje, 14:30"), criada("Ana Sousa", "hoje, 14:30")] },
-    { id: 4, titulo: "Balcão mais largo na receção", mensagem: "O balcão parece estreito para duas pessoas. Podemos aumentar uns 50 cm?", projetoId: "2", projeto: "Loja Rua Direita", especialidade: "Arquitetura", local: "Elemento", localDesc: "Balcão", estado: "PorAtribuir", recebidaEm: "2026-12-05T11:00:00", recebida: "ontem", autor: "Manuela Freitas", empresa: "Madeira Fashion", snapshot: "Snapshot v2", historico: [encaminhada("ontem, 11:00"), criada("Manuela Freitas", "ontem, 11:00")] },
-    { id: 5, titulo: "Ponto de rede extra na copa", mensagem: "Gostava de ter um ponto de rede na copa para uma televisão.", projetoId: "1", projeto: "Escritório Funchal Centro", especialidade: "Telecomunicacoes", local: "Ponto", localDesc: "Copa e receção", estado: "Recusada", recebidaEm: "2026-12-05T09:00:00", recebida: "ontem", autor: "Ana Sousa", empresa: "Atlântico Seguros", snapshot: "Snapshot v3", tecnicoId: "t5", historico: [{ texto: "Recusada: o bastidor de rede fica do outro lado; não é viável sem obra.", quando: "ontem, 16:20", por: "Joana Faria" }, { texto: "Atribuída a Joana Faria", quando: "ontem, 10:02", por: "Gestor Demo" }, encaminhada("ontem, 09:00"), criada("Ana Sousa", "ontem, 09:00")] },
-    { id: 6, titulo: "Iluminação mais forte no corredor", mensagem: "O corredor parece escuro na visualização. É possível reforçar a iluminação?", projetoId: "5", projeto: "Restaurante Lido", especialidade: "Eletricidade", local: "Ponto", localDesc: "Corredor", estado: "Atribuida", recebidaEm: "2026-12-04T10:00:00", recebida: "há 2 dias", autor: "Carla Nóbrega", empresa: "Grupo Sabores", snapshot: "Snapshot v1", tecnicoId: "t1", historico: [{ texto: "Atribuída a Rui Mendes", quando: "04/12, 11:30", por: "Gestor Demo" }, encaminhada("04/12, 10:00"), criada("Carla Nóbrega", "04/12, 10:00")] }
+    { id: 1, titulo: "Tomada junto à secretária 3", mensagem: "Preciso de uma tomada dupla no chão, junto à secretária 3, para ligar o monitor e o portátil sem cabos a atravessar o corredor.", projetoId: "p1", projeto: "Escritório Funchal Centro", especialidade: "Eletricidade", local: "Ponto", localDesc: "Open space", estado: "PorAtribuir", recebidaEm: "2026-12-06T15:12:00", recebida: "há 25 min", autor: "Ana Sousa", empresa: "Atlântico Seguros", snapshot: "Snapshot v4", historico: [encaminhada("hoje, 15:12"), criada("Ana Sousa", "hoje, 15:12")] },
+    { id: 2, titulo: "Mover lavatório para a parede", mensagem: "O lavatório fica no meio da copa. Seria melhor encostado à parede do fundo.", projetoId: "p1", projeto: "Escritório Funchal Centro", especialidade: "Canalizacao", local: "Elemento", localDesc: "Lavatório", estado: "PorAtribuir", recebidaEm: "2026-12-06T14:57:00", recebida: "há 40 min", autor: "Ana Sousa", empresa: "Atlântico Seguros", snapshot: "Snapshot v4", historico: [encaminhada("hoje, 14:57"), criada("Ana Sousa", "hoje, 14:57")] },
+    { id: 3, titulo: "Saída de ar por cima da mesa", mensagem: "A saída de ar fica mesmo por cima da mesa de reunião. Dá para a afastar um pouco?", projetoId: "p1", projeto: "Escritório Funchal Centro", especialidade: "AVAC", local: "Ponto", localDesc: "Sala de reuniões", estado: "PorAtribuir", recebidaEm: "2026-12-06T14:30:00", recebida: "há 1 h", autor: "Ana Sousa", empresa: "Atlântico Seguros", snapshot: "Snapshot v4", historico: [encaminhada("hoje, 14:30"), criada("Ana Sousa", "hoje, 14:30")] },
+    { id: 4, titulo: "Balcão mais largo na receção", mensagem: "O balcão parece estreito para duas pessoas. Podemos aumentar uns 50 cm?", projetoId: "p2", projeto: "Loja Rua Direita", especialidade: "Arquitetura", local: "Elemento", localDesc: "Balcão", estado: "PorAtribuir", recebidaEm: "2026-12-05T11:00:00", recebida: "ontem", autor: "Manuela Freitas", empresa: "Madeira Fashion", snapshot: "Snapshot v2", historico: [encaminhada("ontem, 11:00"), criada("Manuela Freitas", "ontem, 11:00")] },
+    { id: 5, titulo: "Ponto de rede extra na copa", mensagem: "Gostava de ter um ponto de rede na copa para uma televisão.", projetoId: "p1", projeto: "Escritório Funchal Centro", especialidade: "Telecomunicacoes", local: "Ponto", localDesc: "Copa e receção", estado: "Recusada", recebidaEm: "2026-12-05T09:00:00", recebida: "ontem", autor: "Ana Sousa", empresa: "Atlântico Seguros", snapshot: "Snapshot v3", tecnicoId: "t5", historico: [{ texto: "Recusada: o bastidor de rede fica do outro lado; não é viável sem obra.", quando: "ontem, 16:20", por: "Joana Faria" }, { texto: "Atribuída a Joana Faria", quando: "ontem, 10:02", por: "Gestor Demo" }, encaminhada("ontem, 09:00"), criada("Ana Sousa", "ontem, 09:00")] },
+    { id: 6, titulo: "Iluminação mais forte no corredor", mensagem: "O corredor parece escuro na visualização. É possível reforçar a iluminação?", projetoId: "p5", projeto: "Restaurante Lido", especialidade: "Eletricidade", local: "Ponto", localDesc: "Corredor", estado: "Atribuida", recebidaEm: "2026-12-04T10:00:00", recebida: "há 2 dias", autor: "Carla Nóbrega", empresa: "Grupo Sabores", snapshot: "Snapshot v1", tecnicoId: "t1", historico: [{ texto: "Atribuída a Rui Mendes", quando: "04/12, 11:30", por: "Gestor Demo" }, encaminhada("04/12, 10:00"), criada("Carla Nóbrega", "04/12, 10:00")] }
 ]
 
 // ---------- Cliente ----------
@@ -136,11 +127,11 @@ export const estadoClienteStyles: Record<EstadoNotaCliente, { badge: string; dot
 }
 
 export const snapshotsMock: Snapshot[] = [
-    { id: "s1-4", projetoId: "1", versao: 4, data: "27/11/2026, 15:12", partilhadaPor: "Gestor Demo", notas: 3 },
-    { id: "s1-3", projetoId: "1", versao: 3, data: "24/11/2026, 10:40", partilhadaPor: "Gestor Demo", notas: 1 },
-    { id: "s1-2", projetoId: "1", versao: 2, data: "18/11/2026, 17:05", partilhadaPor: "Gestor Demo", notas: 0 },
-    { id: "s1-1", projetoId: "1", versao: 1, data: "09/11/2026, 09:30", partilhadaPor: "Gestor Demo", notas: 0 },
-    { id: "s2-2", projetoId: "2", versao: 2, data: "02/12/2026, 11:00", partilhadaPor: "Gestor Demo", notas: 1 },
-    { id: "s2-1", projetoId: "2", versao: 1, data: "20/11/2026, 14:20", partilhadaPor: "Gestor Demo", notas: 0 },
-    { id: "s5-1", projetoId: "5", versao: 1, data: "01/12/2026, 09:15", partilhadaPor: "Gestor Demo", notas: 1 }
+    { id: "s1-4", projetoId: "p1", versao: 4, data: "27/11/2026, 15:12", partilhadaPor: "Gestor Demo", notas: 3 },
+    { id: "s1-3", projetoId: "p1", versao: 3, data: "24/11/2026, 10:40", partilhadaPor: "Gestor Demo", notas: 1 },
+    { id: "s1-2", projetoId: "p1", versao: 2, data: "18/11/2026, 17:05", partilhadaPor: "Gestor Demo", notas: 0 },
+    { id: "s1-1", projetoId: "p1", versao: 1, data: "09/11/2026, 09:30", partilhadaPor: "Gestor Demo", notas: 0 },
+    { id: "s2-2", projetoId: "p2", versao: 2, data: "02/12/2026, 11:00", partilhadaPor: "Gestor Demo", notas: 1 },
+    { id: "s2-1", projetoId: "p2", versao: 1, data: "20/11/2026, 14:20", partilhadaPor: "Gestor Demo", notas: 0 },
+    { id: "s5-1", projetoId: "p5", versao: 1, data: "01/12/2026, 09:15", partilhadaPor: "Gestor Demo", notas: 1 }
 ]
