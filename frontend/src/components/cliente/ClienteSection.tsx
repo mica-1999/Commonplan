@@ -1,36 +1,41 @@
 import { useEffect, useState } from 'react';
 import { useTheme } from '../../context/ThemeContext';
 import { getProjetos } from '../../api/projetos';
-import { notasMock, snapshotsMock } from '../../data/layoutData';
+import { getNotas } from '../../api/notas';
+import { snapshotsMock } from '../../data/layoutData';
 import type { Projeto } from '../../types/projetos';
+import type { Nota } from '../../types/notas';
 import ClienteProjetos from './ClienteProjetos';
 import ClienteNotas from './ClienteNotas';
 import ClienteSnapshots from './ClienteSnapshots';
+import NovaNotaModal from './NovaNotaModal';
 
 export default function ClienteSection() {
     const { t } = useTheme();
 
-    // O backend já só devolve os projetos deste cliente
+    // O backend já só devolve os projetos e as notas deste cliente
     const [projetos, setProjetos] = useState<Projeto[]>([]);
+    const [notas, setNotas] = useState<Nota[]>([]);
     const [projetoId, setProjetoId] = useState<string | null>(null);
     const [aCarregar, setACarregar] = useState(true);
+    const [modalAberto, setModalAberto] = useState(false);
 
-    const notas = notasMock.filter((n) => projetos.some((p) => p.id === n.projetoId));
+    useEffect(() => {
+        Promise.all([getProjetos(), getNotas()])
+            .then(([listaProjetos, listaNotas]) => {
+                setProjetos(listaProjetos);
+                setNotas(listaNotas);
+                setProjetoId(listaProjetos[0]?.id ?? null);
+            })
+            .finally(() => setACarregar(false));
+    }, []);
+
     const projeto = projetos.find((p) => p.id === projetoId) ?? null;
     const empresa = projetos[0]?.cliente ?? '';
     const snapshots = snapshotsMock.filter((s) => s.projetoId === projetoId);
 
     const varios = projetos.length > 1;
     const correntes = notas.filter((n) => n.estado !== 'Tratada').length;
-
-    useEffect(() => {
-        getProjetos()
-            .then((lista) => {
-                setProjetos(lista);
-                setProjetoId(lista[0]?.id ?? null);
-            })
-            .finally(() => setACarregar(false));
-    }, []);
 
     if (aCarregar) {
         return (
@@ -39,8 +44,8 @@ export default function ClienteSection() {
             </div>
         );
     }
+
     return (
-        
         <section className="px-8 py-10">
             {/* Cabeçalho */}
             <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
@@ -75,11 +80,19 @@ export default function ClienteSection() {
                 <div className="grid grid-cols-1 xl:grid-cols-[1fr_370px] gap-6 items-start">
                     <div className="space-y-6 min-w-0">
                         {varios && <ClienteProjetos projetos={projetos} projetoId={projetoId} setProjetoId={setProjetoId} />}
-                        <ClienteNotas notas={notas} mostrarProjeto={varios} />
+                        <ClienteNotas notas={notas} mostrarProjeto={varios} onNovaNota={() => setModalAberto(true)} />
                     </div>
                     {projeto && <ClienteSnapshots key={projeto.id} projeto={projeto} snapshots={snapshots} />}
                 </div>
             )}
+
+            <NovaNotaModal
+                aberto={modalAberto}
+                fechar={() => setModalAberto(false)}
+                projetos={projetos}
+                projetoInicial={projetoId}
+                onCriar={(nova) => setNotas((anteriores) => [nova, ...anteriores])}
+            />
         </section>
     );
 }

@@ -1,7 +1,7 @@
 import type { Language, ThemeMode } from "../types/theme";
 import type { EstadoProjeto } from "../types/projetos";
 import type { Area, Elemento, Especialidade, TipoElemento } from "../types/editor";
-import type { EstadoNota, Nota } from "../types/notas";
+import type { EstadoNota } from "../types/notas";
 import type { EstadoNotaCliente, Snapshot } from "../types/cliente";
 import type { Papel } from "../types/auth";
 
@@ -89,18 +89,6 @@ export const estadoNotaStyles: Record<EstadoNota, { badge: string; dot: string }
     Recusada: { badge: "bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-400", dot: "bg-red-500 dark:bg-red-400" },
     Tratada: { badge: "bg-green-50 text-green-700 dark:bg-green-500/15 dark:text-green-300", dot: "bg-green-600 dark:bg-green-300" }
 }
-
-const criada = (por: string, quando: string) => ({ texto: "Criada em Realidade Mista no Meta Quest", quando, por })
-const encaminhada = (quando: string) => ({ texto: "Encaminhada automaticamente para o gestor", quando, por: "Sistema" })
-
-export const notasMock: Nota[] = [
-    { id: 1, titulo: "Tomada junto à secretária 3", mensagem: "Preciso de uma tomada dupla no chão, junto à secretária 3, para ligar o monitor e o portátil sem cabos a atravessar o corredor.", projetoId: "p1", projeto: "Escritório Funchal Centro", especialidade: "Eletricidade", local: "Ponto", localDesc: "Open space", estado: "PorAtribuir", recebidaEm: "2026-12-06T15:12:00", recebida: "há 25 min", autor: "Ana Sousa", empresa: "Atlântico Seguros", snapshot: "Snapshot v4", historico: [encaminhada("hoje, 15:12"), criada("Ana Sousa", "hoje, 15:12")] },
-    { id: 2, titulo: "Mover lavatório para a parede", mensagem: "O lavatório fica no meio da copa. Seria melhor encostado à parede do fundo.", projetoId: "p1", projeto: "Escritório Funchal Centro", especialidade: "Canalizacao", local: "Elemento", localDesc: "Lavatório", estado: "PorAtribuir", recebidaEm: "2026-12-06T14:57:00", recebida: "há 40 min", autor: "Ana Sousa", empresa: "Atlântico Seguros", snapshot: "Snapshot v4", historico: [encaminhada("hoje, 14:57"), criada("Ana Sousa", "hoje, 14:57")] },
-    { id: 3, titulo: "Saída de ar por cima da mesa", mensagem: "A saída de ar fica mesmo por cima da mesa de reunião. Dá para a afastar um pouco?", projetoId: "p1", projeto: "Escritório Funchal Centro", especialidade: "AVAC", local: "Ponto", localDesc: "Sala de reuniões", estado: "PorAtribuir", recebidaEm: "2026-12-06T14:30:00", recebida: "há 1 h", autor: "Ana Sousa", empresa: "Atlântico Seguros", snapshot: "Snapshot v4", historico: [encaminhada("hoje, 14:30"), criada("Ana Sousa", "hoje, 14:30")] },
-    { id: 4, titulo: "Balcão mais largo na receção", mensagem: "O balcão parece estreito para duas pessoas. Podemos aumentar uns 50 cm?", projetoId: "p2", projeto: "Loja Rua Direita", especialidade: "Arquitetura", local: "Elemento", localDesc: "Balcão", estado: "PorAtribuir", recebidaEm: "2026-12-05T11:00:00", recebida: "ontem", autor: "Manuela Freitas", empresa: "Madeira Fashion", snapshot: "Snapshot v2", historico: [encaminhada("ontem, 11:00"), criada("Manuela Freitas", "ontem, 11:00")] },
-    { id: 5, titulo: "Ponto de rede extra na copa", mensagem: "Gostava de ter um ponto de rede na copa para uma televisão.", projetoId: "p1", projeto: "Escritório Funchal Centro", especialidade: "Telecomunicacoes", local: "Ponto", localDesc: "Copa e receção", estado: "Recusada", recebidaEm: "2026-12-05T09:00:00", recebida: "ontem", autor: "Ana Sousa", empresa: "Atlântico Seguros", snapshot: "Snapshot v3", tecnicoId: "t5", historico: [{ texto: "Recusada: o bastidor de rede fica do outro lado; não é viável sem obra.", quando: "ontem, 16:20", por: "Joana Faria" }, { texto: "Atribuída a Joana Faria", quando: "ontem, 10:02", por: "Gestor Demo" }, encaminhada("ontem, 09:00"), criada("Ana Sousa", "ontem, 09:00")] },
-    { id: 6, titulo: "Iluminação mais forte no corredor", mensagem: "O corredor parece escuro na visualização. É possível reforçar a iluminação?", projetoId: "p5", projeto: "Restaurante Lido", especialidade: "Eletricidade", local: "Ponto", localDesc: "Corredor", estado: "Atribuida", recebidaEm: "2026-12-04T10:00:00", recebida: "há 2 dias", autor: "Carla Nóbrega", empresa: "Grupo Sabores", snapshot: "Snapshot v1", tecnicoId: "t1", historico: [{ texto: "Atribuída a Rui Mendes", quando: "04/12, 11:30", por: "Gestor Demo" }, encaminhada("04/12, 10:00"), criada("Carla Nóbrega", "04/12, 10:00")] }
-]
 
 // ---------- Cliente ----------
 // Até haver backend: a empresa do cliente com sessão iniciada

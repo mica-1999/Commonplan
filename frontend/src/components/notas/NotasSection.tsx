@@ -1,24 +1,45 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTheme } from '../../context/ThemeContext';
-import { notasMock } from '../../data/layoutData';
+import { getNotas } from '../../api/notas';
+import { showToast } from '../reusable/Toasters';
 import type { Nota, TabNotas } from '../../types/notas';
 import type { Especialidade } from '../../types/editor';
 import NotasFiltros from './NotasFiltros';
 import NotasLista from './NotasLista';
+import NotaDetalhe from './NotasDetalhe';
 
 const tabs: TabNotas[] = ['PorAtribuir', 'Atribuida', 'Recusada', 'Tratada', 'Todas'];
 
 export default function NotasSection() {
-    const { t } = useTheme();
+    const { t, theme } = useTheme();
 
-    const [notas] = useState<Nota[]>(notasMock);
+    const [notas, setNotas] = useState<Nota[]>([]);
+    const [aCarregar, setACarregar] = useState(true);
     const [tab, setTab] = useState<TabNotas>('Todas');
     const [pesquisa, setPesquisa] = useState('');
     const [projeto, setProjeto] = useState('Todos');
     const [especialidade, setEspecialidade] = useState<Especialidade | 'Todas'>('Todas');
-    const [selecionadaId, setSelecionadaId] = useState<number | null>(notasMock[0]?.id ?? null);
+    const [selecionadaId, setSelecionadaId] = useState<number | null>(null);
+
+    // Vai buscar as notas ao backend quando a página abre
+    useEffect(() => {
+        getNotas()
+            .then((lista) => {
+                setNotas(lista);
+                setSelecionadaId(lista[0]?.id ?? null);
+            })
+            .catch(() => showToast('error', t('notas.erroCarregar'), theme))
+            .finally(() => setACarregar(false));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const contar = (tb: TabNotas) => (tb === 'Todas' ? notas.length : notas.filter((n) => n.estado === tb).length);
+
+    const selecionada = notas.find((n) => n.id === selecionadaId) ?? null;
+
+    // Substitui a nota alterada (ex.: atribuída) na lista
+    const atualizarNota = (alterada: Nota) =>
+        setNotas((anteriores) => anteriores.map((n) => (n.id === alterada.id ? alterada : n)));
 
     return (
         <section className="px-8 py-10">
@@ -61,16 +82,22 @@ export default function NotasSection() {
                 especialidade={especialidade} setEspecialidade={setEspecialidade}
             />
 
-            <div className="grid grid-cols-1 xl:grid-cols-[1fr_390px] gap-6 items-start">
-                <NotasLista
-                    notas={notas}
-                    tab={tab} pesquisa={pesquisa} projeto={projeto} especialidade={especialidade}
-                    selecionadaId={selecionadaId} setSelecionadaId={setSelecionadaId}
-                />
+            {aCarregar ? (
+                <div className="flex justify-center py-20">
+                    <i className="ri-loader-4-line text-3xl text-brand animate-spin dark:text-brand-dark"></i>
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 xl:grid-cols-[1fr_390px] gap-6 items-start">
+                    <NotasLista
+                        notas={notas}
+                        tab={tab} pesquisa={pesquisa} projeto={projeto} especialidade={especialidade}
+                        selecionadaId={selecionadaId} setSelecionadaId={setSelecionadaId}
+                    />
 
-                {/* Passo 2: NotaDetalhe */}
-                <aside className="min-h-[470px] rounded-lg border border-slate-200 bg-white dark:bg-gray-800 dark:border-gray-700"></aside>
-            </div>
+                    {/* Passo 2: NotaDetalhe */}
+                    <NotaDetalhe nota={selecionada} onAtualizada={atualizarNota} />
+                </div>
+            )}
         </section>
     );
 }

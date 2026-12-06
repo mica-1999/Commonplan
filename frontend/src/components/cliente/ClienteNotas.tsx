@@ -1,14 +1,16 @@
 import { useTheme } from '../../context/ThemeContext';
 import { estadoClienteStyles, estadoParaCliente } from '../../data/layoutData';
 import type { Nota } from '../../types/notas';
+import { tempoRelativo } from '../../utils/tempo';
 
 type Props = {
     notas: Nota[];
     mostrarProjeto: boolean;
+    onNovaNota: () => void;
 };
 
-export default function ClienteNotas({ notas, mostrarProjeto }: Props) {
-    const { t } = useTheme();
+export default function ClienteNotas({ notas, mostrarProjeto, onNovaNota }: Props) {
+    const { t, language } = useTheme();
 
     const correntes = notas
         .filter((n) => n.estado !== 'Tratada')
@@ -25,6 +27,9 @@ export default function ClienteNotas({ notas, mostrarProjeto }: Props) {
                     {t('cliente.notasCorrentes')}
                     <span className="px-1.5 rounded bg-blue-50 text-[11px] text-brand dark:bg-brand-dark/15 dark:text-brand-dark">{correntes.length}</span>
                 </h2>
+                <button onClick={onNovaNota} className="flex items-center gap-1.5 h-8 px-3 rounded-lg bg-brand text-[13px] font-medium text-white hover:bg-brand-hover cursor-pointer dark:bg-brand-dark dark:hover:bg-brand-dark-hover">
+                    <i className="ri-add-line"></i>{t('cliente.novaNota')}
+                </button>
             </div>
 
             <div className={`${colunas} h-10 pl-12 pr-4 border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wider uppercase text-slate-400 dark:bg-gray-900 dark:border-gray-700`}>
@@ -46,14 +51,14 @@ export default function ClienteNotas({ notas, mostrarProjeto }: Props) {
                         <div className={`${colunas} flex-1 min-w-0`}>
                             <div className="min-w-0">
                                 <p className="text-sm font-semibold text-slate-800 truncate dark:text-white">{n.titulo}</p>
-                                <p className="text-xs text-slate-500 truncate dark:text-gray-400">{t(`notas.local.${n.local}`)} · {n.localDesc}</p>
+                                <p className="text-xs text-slate-500 truncate dark:text-gray-400">{n.local}</p>
                             </div>
                             {mostrarProjeto && <span className="text-[13px] text-slate-700 truncate dark:text-gray-300">{n.projeto}</span>}
                             <span className={`justify-self-start inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium ${estadoClienteStyles[estado].badge}`}>
                                 <span className={`w-1.5 h-1.5 rounded-full ${estadoClienteStyles[estado].dot}`}></span>
                                 {t(`cliente.estados.${estado}`)}
                             </span>
-                            <span className="text-[13px] text-slate-500 dark:text-gray-400">{n.recebida}</span>
+                            <span className="text-[13px] text-slate-500 dark:text-gray-400">{tempoRelativo(n.recebidaEm, language)}</span>
                         </div>
                     </div>
                 );

@@ -2,6 +2,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { camadasEditor, estadoNotaStyles } from '../../data/layoutData';
 import type { Nota, TabNotas } from '../../types/notas';
 import type { Especialidade } from '../../types/editor';
+import { tempoRelativo } from '../../utils/tempo';
 
 type Props = {
     notas: Nota[];
@@ -16,14 +17,14 @@ type Props = {
 const colunas = "grid grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_minmax(0,1.3fr)_110px_90px] items-center gap-3";
 
 export default function NotasLista({ notas, tab, pesquisa, projeto, especialidade, selecionadaId, setSelecionadaId }: Props) {
-    const { t } = useTheme();
+    const { t, language } = useTheme();
 
     const termo = pesquisa.trim().toLowerCase();
     const visiveis = notas
         .filter((n) => tab === 'Todas' || n.estado === tab)
         .filter((n) => projeto === 'Todos' || n.projeto === projeto)
         .filter((n) => especialidade === 'Todas' || n.especialidade === especialidade)
-        .filter((n) => !termo || n.titulo.toLowerCase().includes(termo) || n.localDesc.toLowerCase().includes(termo))
+        .filter((n) => !termo || n.titulo.toLowerCase().includes(termo) || n.local.toLowerCase().includes(termo))
         .sort((a, b) => new Date(b.recebidaEm).getTime() - new Date(a.recebidaEm).getTime());
 
     const corCamada = (esp: Especialidade) => camadasEditor.find((c) => c.id === esp)?.cor ?? 'bg-slate-400';
@@ -67,20 +68,18 @@ export default function NotasLista({ notas, tab, pesquisa, projeto, especialidad
                                 <div className={`${colunas} flex-1 min-w-0`}>
                                     <div className="min-w-0">
                                         <p className="text-sm font-semibold text-slate-800 truncate dark:text-white">{n.titulo}</p>
-                                        <p className="text-xs text-slate-500 truncate dark:text-gray-400">
-                                            {t(`notas.local.${n.local}`)} · {n.localDesc}
-                                        </p>
+                                        <p className="text-xs text-slate-500 truncate dark:text-gray-400">{n.local}</p>
                                     </div>
                                     <span className="text-[13px] text-slate-700 truncate dark:text-gray-300">{n.projeto}</span>
                                     <span className="flex items-center gap-2 text-[13px] text-slate-700 dark:text-gray-300">
-                                        <span className={`w-2 h-2 rounded-full ${corCamada(n.especialidade)}`}></span>
-                                        {t(`editor.camadas.${n.especialidade}`)}
+                                        <span className={`w-2 h-2 rounded-full ${n.especialidade ? corCamada(n.especialidade) : 'bg-slate-300 dark:bg-gray-600'}`}></span>
+                                        {n.especialidade ? t(`editor.camadas.${n.especialidade}`) : '—'}
                                     </span>
                                     <span className={`justify-self-start inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium ${estadoNotaStyles[n.estado].badge}`}>
                                         <span className={`w-1.5 h-1.5 rounded-full ${estadoNotaStyles[n.estado].dot}`}></span>
                                         {t(`notas.estados.${n.estado}`)}
                                     </span>
-                                    <span className="text-[13px] text-slate-500 dark:text-gray-400">{n.recebida}</span>
+                                    <span className="text-[13px] text-slate-500 dark:text-gray-400">{tempoRelativo(n.recebidaEm, language)}</span>
                                 </div>
                             </div>
                         </button>

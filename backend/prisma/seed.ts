@@ -48,6 +48,8 @@ const equipas: Record<string, string[]> = {
   p5: ["projetista@commonplan.pt", "eletricidade@commonplan.pt", "canalizacao@commonplan.pt"],
 };
 
+
+
 async function main() {
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
 
@@ -84,6 +86,70 @@ async function main() {
     }
   }
   console.log("Equipas dos projetos prontas");
+
+
+  // ---------- Notas ----------
+  // Só cria se ainda não houver notas (não apaga as que foram criadas a testar)
+  if ((await prisma.nota.count()) === 0) {
+    const porEmail = async (email: string) => (await prisma.utilizador.findUniqueOrThrow({ where: { email } })).id;
+    const gestor = await porEmail("gestor@commonplan.pt");
+    const gestor2 = await porEmail("gestor2@commonplan.pt");
+    const ana = await porEmail("cliente@commonplan.pt");
+    const manuela = await porEmail("manuela@madeirafashion.pt");
+    const carla = await porEmail("carla@gruposabores.pt");
+    const eletricidade = await porEmail("eletricidade@commonplan.pt");
+    const telecom = await porEmail("telecom@commonplan.pt");
+
+    const ha = (minutos: number) => new Date(Date.now() - minutos * 60_000);
+    const criada = (porId: string, quando: Date) => ({ texto: "Criada pelo cliente", porId, criadoEm: quando });
+    const encaminhada = (quando: Date) => ({ texto: "Encaminhada automaticamente para o gestor", porId: null, criadoEm: quando });
+
+    const notas = [
+      { titulo: "Tomada junto à secretária 3", mensagem: "Preciso de uma tomada dupla no chão, junto à secretária 3, para ligar o monitor e o portátil sem cabos a atravessar o corredor.", local: "Open space", projetoId: "p1", autorId: ana, quando: ha(25) },
+      { titulo: "Mover lavatório para a parede", mensagem: "O lavatório fica no meio da copa. Seria melhor encostado à parede do fundo.", local: "Copa e receção · Lavatório", projetoId: "p1", autorId: ana, quando: ha(40) },
+      { titulo: "Saída de ar por cima da mesa", mensagem: "A saída de ar fica mesmo por cima da mesa de reunião. Dá para a afastar um pouco?", local: "Sala de reuniões", projetoId: "p1", autorId: ana, quando: ha(60) },
+      { titulo: "Balcão mais largo na receção", mensagem: "O balcão parece estreito para duas pessoas. Podemos aumentar uns 50 cm?", local: "Receção · Balcão", projetoId: "p2", autorId: manuela, quando: ha(60 * 24) },
+    ];
+
+    for (const n of notas) {
+      await prisma.nota.create({
+        data: {
+          titulo: n.titulo, mensagem: n.mensagem, local: n.local, projetoId: n.projetoId, autorId: n.autorId, criadaEm: n.quando,
+          historico: { create: [criada(n.autorId, n.quando), encaminhada(n.quando)] },
+        },
+      });
+    }
+
+    // Uma recusada pelo técnico e uma atribuída (para se verem todos os estados)
+    const t1 = ha(60 * 30);
+    await prisma.nota.create({
+      data: {
+        titulo: "Ponto de rede extra na copa", mensagem: "Gostava de ter um ponto de rede na copa para uma televisão.", local: "Copa e receção",
+        projetoId: "p1", autorId: ana, criadaEm: t1, estado: "Recusada", especialidade: "Telecomunicacoes", tecnicoId: telecom,
+        historico: { create: [
+          criada(ana, t1),
+          encaminhada(t1),
+          { texto: "Atribuída a Técnico Telecomunicações", porId: gestor, criadoEm: ha(60 * 29) },
+          { texto: "Recusada: o bastidor de rede fica do outro lado; não é viável sem obra.", porId: telecom, criadoEm: ha(60 * 24) },
+        ] },
+      },
+    });
+
+    const t2 = ha(60 * 48);
+    await prisma.nota.create({
+      data: {
+        titulo: "Iluminação mais forte no corredor", mensagem: "O corredor parece escuro na visualização. É possível reforçar a iluminação?", local: "Corredor",
+        projetoId: "p5", autorId: carla, criadaEm: t2, estado: "Atribuida", especialidade: "Eletricidade", tecnicoId: eletricidade,
+        historico: { create: [
+          criada(carla, t2),
+          encaminhada(t2),
+          { texto: "Atribuída a Técnico Eletricidade", porId: gestor2, criadoEm: ha(60 * 46) },
+        ] },
+      },
+    });
+
+    console.log("6 notas de demonstração prontas");
+  }
 }
 
 main()

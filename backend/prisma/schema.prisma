@@ -52,6 +52,10 @@ model Utilizador {
   projetosGestor  Projeto[] @relation("GestorProjeto")
   membroDe        ProjetoMembro[]
 
+  notasCriadas    Nota[] @relation("NotaAutor")
+  notasAtribuidas Nota[] @relation("NotaTecnico")
+  historicoNotas  HistoricoNota[]
+
   // Relações
   sessoes Sessao[]
 }
@@ -98,6 +102,7 @@ model Projeto {
   gestorId     String?
   gestor       Utilizador?   @relation("GestorProjeto", fields: [gestorId], references: [id])
   membros      ProjetoMembro[]
+  notas        Nota[]
 }
 
 // Equipa do projeto: projetistas e técnicos que trabalham nele (gerida pelo gestor)
@@ -123,5 +128,44 @@ model ProjetoMembro {
 
 
 // =====================================================================
-//  NOTAS (fazer depois)
+//  NOTAS
 // =====================================================================
+enum EstadoNota {
+  PorAtribuir
+  Atribuida
+  Recusada
+  Tratada
+}
+
+// Nota do cliente sobre o espaço (RF-NT-28, RF-NT-29, RF-NT-30)
+model Nota {
+  id             Int            @id @default(autoincrement()) // número da nota (#1, #2…)
+  titulo         String
+  mensagem       String
+  local          String         // por agora texto livre; depois ponto/elemento na planta
+  estado         EstadoNota     @default(PorAtribuir)
+  especialidade  Especialidade? // definida pelo gestor ao atribuir
+  criadaEm       DateTime       @default(now())
+  atualizadaEm   DateTime       @updatedAt
+
+  projetoId      String
+  projeto        Projeto        @relation(fields: [projetoId], references: [id], onDelete: Cascade)
+  autorId        String
+  autor          Utilizador     @relation("NotaAutor", fields: [autorId], references: [id])
+  tecnicoId      String?
+  tecnico        Utilizador?    @relation("NotaTecnico", fields: [tecnicoId], references: [id])
+
+  historico      HistoricoNota[]
+}
+
+// Linha do histórico de uma nota (criada, encaminhada, atribuída, recusada…)
+model HistoricoNota {
+  id       String   @id @default(uuid())
+  texto    String
+  criadoEm DateTime @default(now())
+
+  notaId   Int
+  nota     Nota        @relation(fields: [notaId], references: [id], onDelete: Cascade)
+  porId    String?     // null = sistema
+  por      Utilizador? @relation(fields: [porId], references: [id])
+}
