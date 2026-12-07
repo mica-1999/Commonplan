@@ -14,7 +14,7 @@
   scrollbar-color: #cbd5e1 transparent;
 }
 .dark * {
-  scrollbar-color: #374151 transparent; /* gray-700 */
+  scrollbar-color: #374151 transparent;
 }
 
 :root {

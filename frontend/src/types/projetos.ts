@@ -24,6 +24,10 @@ export interface Projeto {
     gestor?: string | null;
     motivoRecusa?: string | null;
     criadoEm?: string;
+    preview?: {
+    areas: { x: number; y: number; largura: number; comprimento: number }[];
+        elementos: { tipo: string; camada: Especialidade; x: number; y: number; largura: number; profundidade: number; rotacao: number }[];
+    };
 }
 
 export interface Membro {

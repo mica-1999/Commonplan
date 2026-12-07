@@ -11,7 +11,8 @@ type ProjetoComCliente = {
   motivoRecusa: string | null; criadoEm: Date; atualizadoEm: Date;
   cliente: { nome: string; empresa: string | null };
   gestor: { nome: string } | null;
-  elementos: { id: string; camada: string; x: number; y: number; largura: number; profundidade: number; rotacao: number }[];
+  elementos: { id: string; tipo: string; camada: string; x: number; y: number; largura: number; profundidade: number; rotacao: number }[];
+  areas: { x: number; y: number; largura: number; comprimento: number }[];
 };
 const paraFrontend = (p: ProjetoComCliente) => ({
   id: p.id,
@@ -24,6 +25,10 @@ const paraFrontend = (p: ProjetoComCliente) => ({
   motivoRecusa: p.motivoRecusa,
   criadoEm: p.criadoEm.toISOString(),
   atualizadoEm: p.atualizadoEm.toISOString(),
+  preview: {
+    areas: p.areas,
+    elementos: p.elementos.map(({ tipo, camada, x, y, largura, profundidade, rotacao }) => ({ tipo, camada, x, y, largura, profundidade, rotacao })),
+  },
   colisoes: detetarColisoes(p.elementos).length,
   camadas: new Set(p.elementos.map((e) => e.camada)).size, // camadas com pelo menos um elemento
 });
@@ -31,7 +36,8 @@ const paraFrontend = (p: ProjetoComCliente) => ({
 const incluirCliente = {
   cliente: { select: { nome: true, empresa: true } },
   gestor: { select: { nome: true } },
-  elementos: { select: { id: true, camada: true, x: true, y: true, largura: true, profundidade: true, rotacao: true } },
+  elementos: { select: { id: true, tipo: true, camada: true, x: true, y: true, largura: true, profundidade: true, rotacao: true } },
+  areas: { select: { x: true, y: true, largura: true, comprimento: true } },
 };
 
 const DIMENSAO_MAX = 500; // metros

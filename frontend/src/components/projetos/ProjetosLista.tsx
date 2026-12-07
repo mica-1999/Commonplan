@@ -4,6 +4,7 @@ import { estadoStyles } from '../../data/layoutData';
 import type { EstadoProjeto, OrdemProjetos, Projeto } from '../../types/projetos';
 import { tempoRelativo } from '../../utils/tempo';
 import { showToast } from '../reusable/Toasters';
+import MiniPlanta from './MiniPlanta';
 
 type Props = {
     projetos: Projeto[];
@@ -48,20 +49,9 @@ export default function ProjetosLista({ projetos, pesquisa, estado, ordem }: Pro
                     key={p.id}
                     className="rounded-lg border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden dark:bg-gray-800 dark:border-gray-700"
                 >
-                    {/* Pré-visualização da planta */}
-                    <div className="h-[145px] flex items-center justify-center bg-slate-50 border-b border-slate-200 dark:bg-gray-900 dark:border-gray-700">
-                        <div className="relative w-[171px] h-[106px]">
-                            <div className="absolute left-0 top-0 w-[109px] h-[63px] rounded-sm border border-brand bg-blue-50 dark:bg-brand-dark/10">
-                                <span className="absolute left-[15px] top-2 w-4 h-[9px] bg-slate-500"></span>
-                                <span className="absolute left-[38px] top-2 w-4 h-[9px] bg-slate-500"></span>
-                            </div>
-                            <div className="absolute right-0 top-0 w-[59px] h-[63px] rounded-sm border border-dashed border-brand bg-blue-50 dark:bg-brand-dark/10">
-                                <span className="absolute left-[10px] top-2 w-[5px] h-[5px] rounded-full bg-amber-500"></span>
-                                <span className="absolute right-[6px] top-[29px] w-[5px] h-[5px] rounded-full bg-sky-500"></span>
-                                <span className="absolute left-[10px] bottom-2 w-[5px] h-[5px] rounded-full bg-red-500"></span>
-                            </div>
-                            <div className="absolute left-0 bottom-0 w-full h-[39px] border border-dashed border-brand bg-blue-50 dark:bg-brand-dark/10"></div>
-                        </div>
+                    {/* Pré-visualização da planta real */}
+                    <div className="h-[145px] flex items-center justify-center px-6 py-4 bg-slate-50 border-b border-slate-200 dark:bg-gray-900 dark:border-gray-700">
+                        <MiniPlanta largura={p.largura ?? 20} comprimento={p.comprimento ?? 15} preview={p.preview} />
                     </div>
 
                     {/* Informação */}
