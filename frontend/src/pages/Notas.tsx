@@ -1,6 +1,6 @@
+import { Navigate } from 'react-router-dom';
 import Navbar from '../components/reusable/Navbar';
 import NotasSection from '../components/notas/NotasSection';
-import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function Notas() {

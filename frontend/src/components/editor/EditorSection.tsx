@@ -1,22 +1,27 @@
 import { useEffect, useMemo, useState } from 'react';
-import { detetarColisoes } from '../../utils/colisoes';
 import { useNavigate, useParams } from 'react-router-dom';
+import { atualizarArea, atualizarElemento, criarArea, criarElemento, eliminarArea, eliminarElemento, getPlanta } from '../../api/planta';
+import { getProjeto } from '../../api/projetos';
+import { criarSnapshot } from '../../api/snapshots';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
-import { showToast } from '../reusable/Toasters';
-import { getProjeto } from '../../api/projetos';
-import { getPlanta, atualizarElemento, criarElemento, eliminarElemento, criarArea, atualizarArea, eliminarArea } from '../../api/planta';
 import { camadasEditor } from '../../data/layoutData';
-import type { Projeto } from '../../types/projetos';
 import type { Area, Elemento, Especialidade, TipoElemento, Vista } from '../../types/editor';
-import EditorBarra from './EditorBarra';
-import CamadasPainel from './CamadasPainel';
-import PropriedadesPainel from './PropriedadesPainel';
-import EquipaModal from './EquipaModal';
-import EditorCanvas from './EditorCanvas';
+import type { Projeto } from '../../types/projetos';
+import { detetarColisoes } from '../../utils/colisoes';
+import { showToast } from '../reusable/Toasters';
 import AreaModal from './AreaModal';
-import { criarSnapshot } from '../../api/snapshots';
+import CamadasPainel from './CamadasPainel';
+import EditorBarra from './EditorBarra';
+import EditorCanvas from './EditorCanvas';
+import EquipaModal from './EquipaModal';
+import PropriedadesPainel from './PropriedadesPainel';
 import SnapshotsModal from './SnapshotsModal';
+
+type Retangulo = { x: number; y: number; largura: number; comprimento: number };
+type AreaModalEstado = { area?: Area; retangulo?: Retangulo } | null;
+
+const todasVisiveis = Object.fromEntries(camadasEditor.map((c) => [c.id, true])) as Record<Especialidade, boolean>;
 
 export default function EditorSection() {
     const { id } = useParams();
@@ -30,18 +35,19 @@ export default function EditorSection() {
     const [elementos, setElementos] = useState<Elemento[]>([]);
     const [camadaEditavel, setCamadaEditavel] = useState<Especialidade | null>(null);
     const [dimensoes, setDimensoes] = useState({ largura: 20, comprimento: 15 });
-    const [modoArea, setModoArea] = useState(false);
-    const [areaModal, setAreaModal] = useState<{ area?: Area; retangulo?: { x: number; y: number; largura: number; comprimento: number } } | null>(null);
-    const [snapshotsAberto, setSnapshotsAberto] = useState(false);
 
     // Estado do editor
     const [selecionadoId, setSelecionadoId] = useState<string | null>(null);
     const [vista, setVista] = useState<Vista>('2D');
-    const [camadasVisiveis, setCamadasVisiveis] = useState<Record<Especialidade, boolean>>(
-        Object.fromEntries(camadasEditor.map((c) => [c.id, true])) as Record<Especialidade, boolean>
-    );
-    const [equipaAberta, setEquipaAberta] = useState(false);
+    const [camadasVisiveis, setCamadasVisiveis] = useState(todasVisiveis);
+    const [modoArea, setModoArea] = useState(false);
 
+    // Modais
+    const [areaModal, setAreaModal] = useState<AreaModalEstado>(null);
+    const [equipaAberta, setEquipaAberta] = useState(false);
+    const [snapshotsAberto, setSnapshotsAberto] = useState(false);
+
+    // Carrega o projeto e a planta
     useEffect(() => {
         if (!id) return;
         Promise.all([getProjeto(id), getPlanta(id)])
@@ -56,52 +62,71 @@ export default function EditorSection() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [id]);
 
-    const toggleCamada = (camada: Especialidade) =>
-        setCamadasVisiveis((anterior) => ({ ...anterior, [camada]: !anterior[camada] }));
+    // ---------- Permissões ----------
 
-    const selecionado = elementos.find((e) => e.id === selecionadoId) ?? null;
     const podeGerirEquipa = utilizador?.papel === 'GestorDeProjeto' || utilizador?.papel === 'Administrador';
-    const podeCriarSnapshot = utilizador?.papel === 'GestorDeProjeto'; 
+    const podeCriarSnapshot = utilizador?.papel === 'GestorDeProjeto';
     const podeEditarAreas = camadaEditavel === 'Arquitetura';
 
-    // Colisões calculadas em tempo real
+    // ---------- Colisões (calculadas em tempo real) ----------
+
+    const selecionado = elementos.find((e) => e.id === selecionadoId) ?? null;
     const paresColisao = useMemo(() => detetarColisoes(elementos), [elementos]);
-    const colisoes = paresColisao.length;
     const idsColisao = useMemo(() => new Set(paresColisao.flat().map((e) => e.id)), [paresColisao]);
 
     // Com quem é que o elemento selecionado colide
     const colisoesSelecionado = selecionado
-        ? paresColisao.filter(([a, b]) => a.id === selecionado.id || b.id === selecionado.id)
-            .map(([a, b]) => (a.id === selecionado.id ? b : a))
+        ? paresColisao
+              .filter(([a, b]) => a.id === selecionado.id || b.id === selecionado.id)
+              .map(([a, b]) => (a.id === selecionado.id ? b : a))
         : [];
+
+    // ---------- Ajudas ----------
+
+    const mostrarErro = (e: unknown) => showToast('error', e instanceof Error ? e.message : t('propriedades.erro'), theme);
+
+    const toggleCamada = (camada: Especialidade) =>
+        setCamadasVisiveis((anterior) => ({ ...anterior, [camada]: !anterior[camada] }));
 
     // Substitui um elemento alterado na lista
     const substituir = (alterado: Elemento) =>
         setElementos((anteriores) => anteriores.map((e) => (e.id === alterado.id ? alterado : e)));
+
+    // Recarrega áreas e elementos (a área dos elementos pode ter mudado)
+    async function recarregarPlanta() {
+        if (!projeto) return;
+        const planta = await getPlanta(projeto.id);
+        setAreas(planta.areas);
+        setElementos(planta.elementos);
+    }
+
+    // ---------- Elementos ----------
 
     async function guardarElemento(dados: Partial<Elemento>) {
         if (!selecionado) return;
         try {
             substituir(await atualizarElemento(selecionado.id, dados));
         } catch (e) {
-            showToast('error', e instanceof Error ? e.message : t('propriedades.erro'), theme);
+            mostrarErro(e);
             substituir({ ...selecionado }); // repõe os valores no painel
         }
     }
 
+    // Cria um igual, ligeiramente desviado, com as mesmas medidas
     async function duplicarElemento() {
         if (!selecionado || !projeto) return;
         try {
-            // Cria um igual, ligeiramente desviado, com as mesmas medidas
             const novo = await criarElemento(projeto.id, selecionado.tipo, selecionado.x + 0.5, selecionado.y + 0.5);
             const copia = await atualizarElemento(novo.id, {
-                largura: selecionado.largura, profundidade: selecionado.profundidade,
-                altura: selecionado.altura, rotacao: selecionado.rotacao,
+                largura: selecionado.largura,
+                profundidade: selecionado.profundidade,
+                altura: selecionado.altura,
+                rotacao: selecionado.rotacao,
             });
             setElementos((anteriores) => [...anteriores, copia]);
             setSelecionadoId(copia.id);
         } catch (e) {
-            showToast('error', e instanceof Error ? e.message : t('propriedades.erro'), theme);
+            mostrarErro(e);
         }
     }
 
@@ -117,19 +142,19 @@ export default function EditorSection() {
         }
     }
 
-    // Mover: atualiza logo no ecrã e depois guarda; se o servidor recusar, volta atrás
-    async function moverElemento(id: string, x: number, y: number) {
-        const antes = elementos.find((e) => e.id === id);
-        setElementos((anteriores) => anteriores.map((e) => (e.id === id ? { ...e, x, y } : e)));
+    // Atualiza logo no ecrã e depois guarda; se o servidor recusar, volta atrás
+    async function moverElemento(elementoId: string, x: number, y: number) {
+        const antes = elementos.find((e) => e.id === elementoId);
+        setElementos((anteriores) => anteriores.map((e) => (e.id === elementoId ? { ...e, x, y } : e)));
         try {
-            substituir(await atualizarElemento(id, { x, y }));
+            substituir(await atualizarElemento(elementoId, { x, y }));
         } catch (e) {
-            showToast('error', e instanceof Error ? e.message : t('propriedades.erro'), theme);
+            mostrarErro(e);
             if (antes) substituir(antes);
         }
     }
 
-    // Largar um elemento novo vindo do painel (RF-CE-10.1)
+    // Elemento novo largado a partir do painel
     async function soltarElemento(tipo: TipoElemento, x: number, y: number) {
         if (!projeto) return;
         try {
@@ -137,16 +162,20 @@ export default function EditorSection() {
             setElementos((anteriores) => [...anteriores, novo]);
             setSelecionadoId(novo.id);
         } catch (e) {
-            showToast('error', e instanceof Error ? e.message : t('propriedades.erro'), theme);
+            mostrarErro(e);
         }
     }
 
-    // Recarrega áreas e elementos (a área dos elementos pode ter mudado)
-    async function recarregarPlanta() {
-        if (!projeto) return;
-        const planta = await getPlanta(projeto.id);
-        setAreas(planta.areas);
-        setElementos(planta.elementos);
+    // ---------- Áreas ----------
+
+    function comecarNovaArea() {
+        setModoArea(true);
+        setSelecionadoId(null);
+    }
+
+    function areaDesenhada(r: Retangulo) {
+        setModoArea(false);
+        setAreaModal({ retangulo: r });
     }
 
     async function confirmarArea(nome: string) {
@@ -157,7 +186,7 @@ export default function EditorSection() {
             await recarregarPlanta();
             showToast('success', t(areaModal.retangulo ? 'area.criada' : 'area.guardada'), theme);
         } catch (e) {
-            showToast('error', e instanceof Error ? e.message : t('propriedades.erro'), theme);
+            mostrarErro(e);
         }
         setAreaModal(null);
     }
@@ -174,7 +203,12 @@ export default function EditorSection() {
         setAreaModal(null);
     }
 
-    // Criar snapshot (UC-24): o servidor recusa se houver colisões (RF-SV-26)
+    const dimensoesAreaModal = areaModal?.retangulo
+        ?? (areaModal?.area ? { largura: areaModal.area.largura, comprimento: areaModal.area.comprimento } : null);
+
+    // ---------- Snapshots ----------
+
+    // O servidor recusa se houver colisões
     async function novoSnapshot() {
         if (!projeto) return;
         try {
@@ -182,9 +216,14 @@ export default function EditorSection() {
             showToast('success', t('snapshots.criado').replace('{v}', String(s.versao)), theme);
             setProjeto(await getProjeto(projeto.id)); // o estado pode ter passado a "Em validação"
         } catch (e) {
-            showToast('error', e instanceof Error ? e.message : t('propriedades.erro'), theme);
+            mostrarErro(e);
         }
     }
+
+    // Seleciona o primeiro elemento em colisão
+    const verColisoes = () => {
+        if (paresColisao[0]) setSelecionadoId(paresColisao[0][0].id);
+    };
 
     if (!projeto) {
         return (
@@ -197,9 +236,13 @@ export default function EditorSection() {
     return (
         <div className="flex flex-col h-[calc(100vh-88px)]">
             <EditorBarra
-                projeto={projeto} vista={vista} setVista={setVista} colisoes={colisoes}
-                podeGerirEquipa={podeGerirEquipa} onEquipa={() => setEquipaAberta(true)}
-                onVerColisoes={() => paresColisao[0] && setSelecionadoId(paresColisao[0][0].id)}
+                projeto={projeto}
+                vista={vista}
+                setVista={setVista}
+                colisoes={paresColisao.length}
+                podeGerirEquipa={podeGerirEquipa}
+                onEquipa={() => setEquipaAberta(true)}
+                onVerColisoes={verColisoes}
                 podeCriarSnapshot={podeCriarSnapshot}
                 onCriarSnapshot={novoSnapshot}
                 onSnapshots={() => setSnapshotsAberto(true)}
@@ -211,7 +254,7 @@ export default function EditorSection() {
                     camadasVisiveis={camadasVisiveis}
                     toggleCamada={toggleCamada}
                     camadaEditavel={camadaEditavel}
-                    onNovaArea={() => { setModoArea(true); setSelecionadoId(null); }}
+                    onNovaArea={comecarNovaArea}
                 />
 
                 <EditorCanvas
@@ -227,7 +270,7 @@ export default function EditorSection() {
                     onSoltar={soltarElemento}
                     modoArea={modoArea}
                     podeEditarAreas={podeEditarAreas}
-                    onAreaDesenhada={(r) => { setModoArea(false); setAreaModal({ retangulo: r }); }}
+                    onAreaDesenhada={areaDesenhada}
                     onCancelarArea={() => setModoArea(false)}
                     onEditarArea={(a) => setAreaModal({ area: a })}
                     idsColisao={idsColisao}
@@ -243,11 +286,13 @@ export default function EditorSection() {
                     colisoes={colisoesSelecionado}
                 />
             </div>
+
+            {/* Modais */}
             <AreaModal
                 aberto={!!areaModal}
                 editar={!!areaModal?.area}
                 nomeInicial={areaModal?.area?.nome ?? ''}
-                dimensoes={areaModal?.retangulo ?? (areaModal?.area ? { largura: areaModal.area.largura, comprimento: areaModal.area.comprimento } : null)}
+                dimensoes={dimensoesAreaModal}
                 fechar={() => setAreaModal(null)}
                 onConfirmar={confirmarArea}
                 onEliminar={eliminarAreaAtual}

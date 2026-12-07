@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { getPendentes } from '../../api/projetos';
 import { NavLink, useNavigate } from 'react-router-dom';
+import { getPendentes } from '../../api/projetos';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { navbarLinks } from '../../data/layoutData';
@@ -17,15 +17,12 @@ export default function Navbar() {
     const navigate = useNavigate();
     const { t } = useTheme();
     const { utilizador, logout } = useAuth();
-
-    const sair = async () => {
-        await logout();
-        navigate('/login');
-    };
-
-    // Administrador: nº de projetos a aguardar aprovação
     const [pendentes, setPendentes] = useState(0);
 
+    const eCliente = utilizador?.papel === 'ResponsavelPeloEspaco';
+    const linksVisiveis = navbarLinks.filter((link) => !link.papeis || (utilizador && link.papeis.includes(utilizador.papel)));
+
+    // Administrador: nº de projetos a aguardar aprovação
     useEffect(() => {
         if (utilizador?.papel !== 'Administrador') return;
         const carregar = () => getPendentes().then(setPendentes).catch(() => {});
@@ -34,8 +31,13 @@ export default function Navbar() {
         return () => window.removeEventListener('pendentes-atualizados', carregar);
     }, [utilizador?.papel]);
 
+    const sair = async () => {
+        await logout();
+        navigate('/login');
+    };
+
     return (
-        <header className="h-[88px] flex items-center justify-between px-8 bg-white border-b border-slate-200 dark:bg-gray-800 dark:border-gray-700">
+        <header className="h-22 flex items-center justify-between px-8 bg-white border-b border-slate-200 dark:bg-gray-800 dark:border-gray-700">
             {/* Logo + links */}
             <div className="flex items-center gap-16">
                 <div className="flex items-center">
@@ -45,14 +47,12 @@ export default function Navbar() {
                 </div>
 
                 <nav className="flex items-center gap-6">
-                    {navbarLinks
-                        .filter((link) => !link.papeis || (utilizador && link.papeis.includes(utilizador.papel)))
-                        .map((link) => (
+                    {linksVisiveis.map((link) => (
                         <NavLink
                             key={link.to}
                             to={link.to}
                             className={({ isActive }) =>
-                                `flex items-center gap-2 h-[51px] px-3 rounded-lg text-base transition-colors ${
+                                `flex items-center gap-2 h-12.75 px-3 rounded-lg text-base transition-colors ${
                                     isActive
                                         ? 'bg-blue-50 text-brand dark:bg-brand-dark/15 dark:text-brand-dark'
                                         : 'text-slate-900 hover:bg-slate-50 dark:text-gray-200 dark:hover:bg-gray-700'
@@ -61,25 +61,26 @@ export default function Navbar() {
                         >
                             <i className={`${link.icon} text-lg`}></i>
                             <span className="hidden md:inline">
-                                {link.id === 'projetos' && utilizador?.papel === 'ResponsavelPeloEspaco' ? t('cliente.title') : t(link.label)}
+                                {link.id === 'projetos' && eCliente ? t('cliente.title') : t(link.label)}
                             </span>
                         </NavLink>
                     ))}
                 </nav>
             </div>
 
-            {/* Notificações + utilizador + sair */}
+            {/* Configurações + notificações + utilizador + sair */}
             <div className="flex items-center gap-4">
                 <SettingsButton variante="navbar" />
+
                 <button
                     onClick={() => pendentes > 0 && navigate('/projetos')}
                     title={pendentes > 0 ? `${pendentes} ${t('navbar.pendentes')}` : t('navbar.notificacoes')}
-                    className="relative p-1 text-slate-800 hover:text-brand dark:text-gray-200 dark:hover:text-brand-dark cursor-pointer"
                     aria-label={t('navbar.notificacoes')}
+                    className="relative p-1 text-slate-800 hover:text-brand dark:text-gray-200 dark:hover:text-brand-dark cursor-pointer"
                 >
                     <i className="ri-notification-3-line text-2xl"></i>
                     {pendentes > 0 && (
-                        <span className="absolute -top-0.5 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-[10px] font-semibold leading-[18px] text-white text-center">
+                        <span className="absolute -top-0.5 -right-1 min-w-4.5 h-4.5 px-1 rounded-full bg-red-500 text-[10px] font-semibold leading-4.5 text-white text-center">
                             {pendentes}
                         </span>
                     )}
@@ -97,7 +98,7 @@ export default function Navbar() {
 
                 <button
                     onClick={sair}
-                    className="flex items-center gap-2 h-[51px] px-6 ml-2 rounded-lg border border-slate-200 text-base text-slate-900 hover:border-brand hover:text-brand dark:border-gray-600 dark:text-gray-200 dark:hover:border-brand-dark dark:hover:text-brand-dark transition-colors cursor-pointer"
+                    className="flex items-center gap-2 h-12.75 px-6 ml-2 rounded-lg border border-slate-200 text-base text-slate-900 hover:border-brand hover:text-brand dark:border-gray-600 dark:text-gray-200 dark:hover:border-brand-dark dark:hover:text-brand-dark transition-colors cursor-pointer"
                 >
                     <i className="ri-logout-box-r-line"></i>
                     {t('navbar.sair')}

@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { prisma } from "../db.js";
+import type { Papel } from "../generated/prisma/client.js";
 
 export const SESSION_COOKIE = "commonplan_sessao";
 
@@ -35,7 +36,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
 }
 
 // Middleware: só deixa passar certos papéis (usar depois do requireAuth)
-export function requirePapel(...papeis: string[]) {
+export function requirePapel(...papeis: Papel[]) {
   return (_req: Request, res: Response, next: NextFunction) => {
     if (!papeis.includes(res.locals.utilizador?.papel)) {
       res.status(403).json({ error: "Sem permissão" });

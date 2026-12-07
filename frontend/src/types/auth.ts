@@ -1,3 +1,5 @@
+import type { Especialidade } from "./editor";
+
 // Papéis (iguais ao enum Papel do schema.prisma)
 export type Papel =
     | "Administrador"
@@ -12,7 +14,7 @@ export interface Utilizador {
     nome: string;
     email: string;
     papel: Papel;
-    especialidade: string | null;
+    especialidade: Especialidade | null;
 }
 
 export type AuthContextType = {

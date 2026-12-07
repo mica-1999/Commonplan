@@ -1,11 +1,15 @@
 import { Router, type Response } from "express";
 import { prisma } from "../db.js";
 import { requireAuth } from "../middleware/auth.js";
-import { temAcesso } from "./projetos.js";
-import type { Especialidade, TipoElemento } from "../generated/prisma/client.js";
 import { detetarColisoes } from "../colisoes.js";
+import { temAcesso } from "./projetos.js";
+import type { Especialidade, Projeto, TipoElemento } from "../generated/prisma/client.js";
 
 const router = Router();
+
+// =====================================================================
+//  REGRAS E AJUDAS
+// =====================================================================
 
 // Biblioteca interna: cada tipo pertence a uma camada e tem medidas por omissão (metros)
 const TIPOS: Record<TipoElemento, { camada: Especialidade; nome: string; largura: number; profundidade: number; altura: number }> = {
@@ -22,27 +26,33 @@ const TIPOS: Record<TipoElemento, { camada: Especialidade; nome: string; largura
 };
 
 type Utilizador = { id: string; papel: string; especialidade: Especialidade | null };
-type ProjetoBase = { id: string; gestorId: string | null; clienteId: string; largura: number; comprimento: number };
+type Retangulo = { x: number; y: number; largura: number; comprimento: number };
 
-// A camada que este utilizador pode editar neste projeto (RF-UA-04); null = só consulta
-function camadaEditavel(u: Utilizador, p: ProjetoBase): Especialidade | null {
+// A camada que este utilizador pode editar neste projeto; null = só consulta
+function camadaEditavel(u: Utilizador, p: Projeto): Especialidade | null {
   if (u.papel === "TecnicoDeEspecialidade") return u.especialidade;
   if (u.papel === "Projetista") return "Arquitetura";
   if (u.papel === "GestorDeProjeto" && p.gestorId === u.id) return "Arquitetura";
   return null; // administrador e cliente: só consulta
 }
 
+// Só quem edita a Arquitetura mexe nas áreas
+const editaArquitetura = (res: Response, p: Projeto) => camadaEditavel(res.locals.utilizador, p) === "Arquitetura";
+
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
 // O retângulo cabe dentro da planta?
-const dentro = (p: ProjetoBase, x: number, y: number, l: number, c: number) =>
+const dentro = (p: Projeto, x: number, y: number, l: number, c: number) =>
   x >= 0 && y >= 0 && l > 0 && c > 0 && x + l <= p.largura + 0.001 && y + c <= p.comprimento + 0.001;
 
 // A área mais pequena que contém o ponto (para áreas dentro de outras)
-const areaDe = (areas: { id: string; x: number; y: number; largura: number; comprimento: number }[], cx: number, cy: number) =>
-  areas
-    .filter((a) => cx >= a.x && cx <= a.x + a.largura && cy >= a.y && cy <= a.y + a.comprimento)
-    .sort((a, b) => a.largura * a.comprimento - b.largura * b.comprimento)[0]?.id ?? null;
+function areaDe(areas: (Retangulo & { id: string })[], cx: number, cy: number) {
+  return (
+    areas
+      .filter((a) => cx >= a.x && cx <= a.x + a.largura && cy >= a.y && cy <= a.y + a.comprimento)
+      .sort((a, b) => a.largura * a.comprimento - b.largura * b.comprimento)[0]?.id ?? null
+  );
+}
 
 async function areaDoPonto(projetoId: string, cx: number, cy: number) {
   return areaDe(await prisma.area.findMany({ where: { projetoId } }), cx, cy);
@@ -63,7 +73,7 @@ async function recalcularAreas(projetoId: string) {
 // Marca o projeto como alterado (para o "Atualizado há…" na lista)
 const tocarProjeto = (id: string) => prisma.projeto.update({ where: { id }, data: { atualizadoEm: new Date() } });
 
-// Vai buscar o projeto e confirma o acesso; responde 404 se não puder
+// Vai buscar o projeto e confirma o acesso; responde 404/403 e devolve null se não puder
 async function projetoComAcesso(projetoId: string, res: Response) {
   const p = await prisma.projeto.findUnique({ where: { id: projetoId } });
   if (!p || !(await temAcesso(res.locals.utilizador, p))) {
@@ -77,7 +87,18 @@ async function projetoComAcesso(projetoId: string, res: Response) {
   return p;
 }
 
-// ---------- Planta ----------
+// Para rotas de um elemento/área/snapshot: confirma que existe e que o projeto dele é acessível
+async function projetoDe(item: { projetoId: string } | null, res: Response, naoEncontrado: string) {
+  if (!item) {
+    res.status(404).json({ error: naoEncontrado });
+    return null;
+  }
+  return projetoComAcesso(item.projetoId, res);
+}
+
+// =====================================================================
+//  PLANTA
+// =====================================================================
 
 // GET /api/projetos/:id/planta: dimensões, áreas, elementos e a camada que o utilizador pode editar
 router.get("/projetos/:id/planta", requireAuth, async (req, res) => {
@@ -98,7 +119,9 @@ router.get("/projetos/:id/planta", requireAuth, async (req, res) => {
   });
 });
 
-// ---------- Elementos ----------
+// =====================================================================
+//  ELEMENTOS
+// =====================================================================
 
 // POST /api/projetos/:id/elementos: adicionar um elemento à sua camada
 router.post("/projetos/:id/elementos", requireAuth, async (req, res) => {
@@ -124,21 +147,23 @@ router.post("/projetos/:id/elementos", requireAuth, async (req, res) => {
     return;
   }
 
+  // Nome automático: "Mesa 3", "Tomada 5"…
   const quantos = await prisma.elemento.count({ where: { projetoId: p.id, tipo } });
+
   const elemento = await prisma.elemento.create({
     data: {
       projetoId: p.id,
       tipo,
       camada: def.camada,
       nome: `${def.nome} ${quantos + 1}`,
-      x, y,
+      x,
+      y,
       largura: def.largura,
       profundidade: def.profundidade,
       altura: def.altura,
       areaId: await areaDoPonto(p.id, x + def.largura / 2, y + def.profundidade / 2),
     },
   });
-  await recalcularAreas(p.id);
   await tocarProjeto(p.id);
   res.status(201).json(elemento);
 });
@@ -146,17 +171,15 @@ router.post("/projetos/:id/elementos", requireAuth, async (req, res) => {
 // PATCH /api/elementos/:id: alterar características (nome, posição, medidas, rotação)
 router.patch("/elementos/:id", requireAuth, async (req, res) => {
   const atual = await prisma.elemento.findUnique({ where: { id: String(req.params.id) } });
-  const p = atual && (await projetoComAcesso(atual.projetoId, res));
-  if (!atual || !p) {
-    if (!res.headersSent) res.status(404).json({ error: "Elemento não encontrado" });
-    return;
-  }
+  const p = await projetoDe(atual, res, "Elemento não encontrado");
+  if (!atual || !p) return;
 
   if (atual.camada !== camadaEditavel(res.locals.utilizador, p)) {
     res.status(403).json({ error: "Só pode alterar elementos da sua camada" });
     return;
   }
 
+  // Campos em falta ou inválidos mantêm o valor atual
   const b = req.body ?? {};
   const novo = {
     nome: typeof b.nome === "string" && b.nome.trim() ? b.nome.trim() : atual.nome,
@@ -184,11 +207,8 @@ router.patch("/elementos/:id", requireAuth, async (req, res) => {
 // DELETE /api/elementos/:id: eliminar (só da sua camada)
 router.delete("/elementos/:id", requireAuth, async (req, res) => {
   const atual = await prisma.elemento.findUnique({ where: { id: String(req.params.id) } });
-  const p = atual && (await projetoComAcesso(atual.projetoId, res));
-  if (!atual || !p) {
-    if (!res.headersSent) res.status(404).json({ error: "Elemento não encontrado" });
-    return;
-  }
+  const p = await projetoDe(atual, res, "Elemento não encontrado");
+  if (!atual || !p) return;
 
   if (atual.camada !== camadaEditavel(res.locals.utilizador, p)) {
     res.status(403).json({ error: "Só pode eliminar elementos da sua camada" });
@@ -200,25 +220,32 @@ router.delete("/elementos/:id", requireAuth, async (req, res) => {
   res.status(204).end();
 });
 
-// ---------- Áreas só quem edita a Arquitetura ----------
+// =====================================================================
+//  ÁREAS (só quem edita a Arquitetura)
+// =====================================================================
 
 // POST /api/projetos/:id/areas: dividir o espaço em áreas
 router.post("/projetos/:id/areas", requireAuth, async (req, res) => {
   const p = await projetoComAcesso(String(req.params.id), res);
   if (!p) return;
 
-  if (camadaEditavel(res.locals.utilizador, p) !== "Arquitetura") {
+  if (!editaArquitetura(res, p)) {
     res.status(403).json({ error: "Só a arquitetura pode criar áreas" });
     return;
   }
 
   const { nome, x, y, largura, comprimento } = req.body ?? {};
-  if (typeof nome !== "string" || !nome.trim() || !num(x) || !num(y) || !num(largura) || !num(comprimento) || !dentro(p, x, y, largura, comprimento)) {
+  const valida =
+    typeof nome === "string" && nome.trim() &&
+    num(x) && num(y) && num(largura) && num(comprimento) &&
+    dentro(p, x, y, largura, comprimento);
+  if (!valida) {
     res.status(400).json({ error: "Área inválida" });
     return;
   }
 
   const area = await prisma.area.create({ data: { projetoId: p.id, nome: nome.trim(), x, y, largura, comprimento } });
+  await recalcularAreas(p.id);
   await tocarProjeto(p.id);
   res.status(201).json(area);
 });
@@ -226,17 +253,15 @@ router.post("/projetos/:id/areas", requireAuth, async (req, res) => {
 // PATCH /api/areas/:id: renomear / mover / redimensionar
 router.patch("/areas/:id", requireAuth, async (req, res) => {
   const atual = await prisma.area.findUnique({ where: { id: String(req.params.id) } });
-  const p = atual && (await projetoComAcesso(atual.projetoId, res));
-  if (!atual || !p) {
-    if (!res.headersSent) res.status(404).json({ error: "Área não encontrada" });
-    return;
-  }
+  const p = await projetoDe(atual, res, "Área não encontrada");
+  if (!atual || !p) return;
 
-  if (camadaEditavel(res.locals.utilizador, p) !== "Arquitetura") {
+  if (!editaArquitetura(res, p)) {
     res.status(403).json({ error: "Só a arquitetura pode alterar áreas" });
     return;
   }
 
+  // Campos em falta ou inválidos mantêm o valor atual
   const b = req.body ?? {};
   const novo = {
     nome: typeof b.nome === "string" && b.nome.trim() ? b.nome.trim() : atual.nome,
@@ -251,39 +276,45 @@ router.patch("/areas/:id", requireAuth, async (req, res) => {
   }
 
   const area = await prisma.area.update({ where: { id: atual.id }, data: novo });
+  await recalcularAreas(p.id);
   await tocarProjeto(p.id);
   res.json(area);
 });
 
-// DELETE /api/areas/:id: os elementos ficam sem área (não são apagados)
+// DELETE /api/areas/:id: os elementos não são apagados; passam para outra área ou ficam sem área
 router.delete("/areas/:id", requireAuth, async (req, res) => {
   const atual = await prisma.area.findUnique({ where: { id: String(req.params.id) } });
-  const p = atual && (await projetoComAcesso(atual.projetoId, res));
-  if (!atual || !p) {
-    if (!res.headersSent) res.status(404).json({ error: "Área não encontrada" });
-    return;
-  }
+  const p = await projetoDe(atual, res, "Área não encontrada");
+  if (!atual || !p) return;
 
-  if (camadaEditavel(res.locals.utilizador, p) !== "Arquitetura") {
+  if (!editaArquitetura(res, p)) {
     res.status(403).json({ error: "Só a arquitetura pode eliminar áreas" });
     return;
   }
 
   await prisma.area.delete({ where: { id: atual.id } });
+  await recalcularAreas(p.id);
   await tocarProjeto(p.id);
   res.status(204).end();
 });
 
-// ---------- Snapshots ----------
+// =====================================================================
+//  SNAPSHOTS
+// =====================================================================
+
+type SnapshotComAutor = { id: string; versao: number; criadoEm: Date; dados: unknown; criadoPor: { nome: string } };
 
 // Resumo de um snapshot para as listas
-const resumoSnapshot = (s: { id: string; versao: number; criadoEm: Date; dados: unknown; criadoPor: { nome: string } }) => ({
-  id: s.id,
-  versao: s.versao,
-  criadoEm: s.criadoEm.toISOString(),
-  criadoPor: s.criadoPor.nome,
-  elementos: Array.isArray((s.dados as { elementos?: unknown[] })?.elementos) ? (s.dados as { elementos: unknown[] }).elementos.length : 0,
-});
+function resumoSnapshot(s: SnapshotComAutor) {
+  const elementos = (s.dados as { elementos?: unknown[] } | null)?.elementos;
+  return {
+    id: s.id,
+    versao: s.versao,
+    criadoEm: s.criadoEm.toISOString(),
+    criadoPor: s.criadoPor.nome,
+    elementos: Array.isArray(elementos) ? elementos.length : 0,
+  };
+}
 
 // GET /api/projetos/:id/snapshots: versões do projeto (mais recente primeiro)
 router.get("/projetos/:id/snapshots", requireAuth, async (req, res) => {
@@ -314,7 +345,7 @@ router.post("/projetos/:id/snapshots", requireAuth, async (req, res) => {
     prisma.elemento.findMany({ where: { projetoId: p.id }, orderBy: { criadoEm: "asc" } }),
   ]);
 
-  // RF-SV-26: o servidor confirma sempre, mesmo que o frontend já tenha verificado
+  // O servidor confirma sempre, mesmo que o frontend já tenha verificado
   const colisoes = detetarColisoes(elementos);
   if (colisoes.length > 0) {
     res.status(409).json({ error: "Existem colisões ativas no projeto", colisoes: colisoes.length });
@@ -323,12 +354,15 @@ router.post("/projetos/:id/snapshots", requireAuth, async (req, res) => {
 
   const ultima = await prisma.snapshot.findFirst({ where: { projetoId: p.id }, orderBy: { versao: "desc" } });
 
+  // Cópia congelada da planta (JSON simples, sem datas do Prisma)
+  const dados = JSON.parse(JSON.stringify({ largura: p.largura, comprimento: p.comprimento, areas, elementos }));
+
   const snapshot = await prisma.snapshot.create({
     data: {
       projetoId: p.id,
       criadoPorId: utilizador.id,
       versao: (ultima?.versao ?? 0) + 1,
-      dados: JSON.parse(JSON.stringify({ largura: p.largura, comprimento: p.comprimento, areas, elementos })),
+      dados,
     },
     include: { criadoPor: { select: { nome: true } } },
   });
@@ -348,11 +382,9 @@ router.get("/snapshots/:id", requireAuth, async (req, res) => {
     where: { id: String(req.params.id) },
     include: { criadoPor: { select: { nome: true } }, projeto: { select: { nome: true } } },
   });
-  const p = s && (await projetoComAcesso(s.projetoId, res));
-  if (!s || !p) {
-    if (!res.headersSent) res.status(404).json({ error: "Snapshot não encontrado" });
-    return;
-  }
+  const p = await projetoDe(s, res, "Snapshot não encontrado");
+  if (!s || !p) return;
+
   res.json({ ...resumoSnapshot(s), projetoId: s.projetoId, projeto: s.projeto.nome, dados: s.dados });
 });
 

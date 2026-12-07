@@ -40,7 +40,7 @@ O site está alojado no Azure e é **atualizado automaticamente** sempre que alg
 |---|---|---|---|:---:|
 | 1 | RF-PR-05.1 | Criar um projeto a partir de uma planta em branco | Web | ✅ |
 | 2 | RF-NT-30.1 | Atribuir uma nota a um técnico | Web + servidor | ✅ |
-| 3 | RF-SV-26 | Impedir o snapshot com colisões ativas | Servidor + web | ⬜ |
+| 3 | RF-SV-26 | Impedir o snapshot com colisões ativas | Servidor + web | ✅ |
 | 4 | RF-CE-13.1 | Consultar as camadas das outras especialidades | Web | ✅ |
 | 5 | RF-PR-07.1 | Dividir o espaço em áreas | Web (editor 2D) | ✅ |
 | 6 | RF-CE-10.1 | Adicionar um elemento à sua camada | Web (editor 2D) | ✅ |
@@ -49,8 +49,6 @@ O site está alojado no Azure e é **atualizado automaticamente** sempre que alg
 | 9 | RF-UA-04 | Impedir que um técnico altere outra camada | Servidor + web | ✅ |
 | 10 | RF-VI-14 | Visualizar o projeto em 2D | Web | ✅ |
 
-✅ Feito · 🟨 Em curso (frontend feito, falta backend) · ⬜ Por fazer
-
 **Funcionalidades de suporte** (fora dos 10, mas necessárias para o fluxo funcionar):
 
 | Funcionalidade | Estado |
@@ -58,10 +56,17 @@ O site está alojado no Azure e é **atualizado automaticamente** sempre que alg
 | Autenticação e papéis (administrador, gestor, projetista, técnico, cliente) | ✅ |
 | Aprovação de projetos pelo administrador: pedido ao criar, aprovar ou recusar com motivo | ✅ |
 | Equipa do projeto, gerida pelo gestor (pesquisa com seleção múltipla) | ✅ |
-| Formulário para criar notas na web, que simula o cliente | ✅ |
-| Deteção de colisões em 2D, por sobreposição de elementos | ⬜ |
-| Biblioteca interna de elementos genéricos (mesa, cadeira, tomada, ponto de rede, extintor…) | ⬜ |
+| Página do cliente: projetos, notas e snapshots partilhados | ✅ |
+| Visualizador de snapshots: o cliente cria notas sobre um ponto ou um elemento da planta | ✅ |
+| Técnico trata ou recusa (com motivo) as notas atribuídas; o gestor reatribui | ✅ |
+| Deteção de colisões em 2D, por sobreposição de elementos de camadas diferentes | ✅ |
+| Biblioteca interna de elementos genéricos (mesa, cadeira, armário, tomada, extintor, lavatório, conduta, router…) | ✅ |
+| Snapshots: versões só de leitura do projeto, criadas pelo gestor | ✅ |
+| Pré-visualização da planta nos cartões dos projetos | ✅ |
+
 ---
+
+✅ Feito · 🟨 Em curso (frontend feito, falta backend) · ⬜ Por fazer
 
 ## 🛠️ Tecnologias
 
@@ -78,39 +83,43 @@ O site está alojado no Azure e é **atualizado automaticamente** sempre que alg
 ## 📁 Estrutura do Projeto
 
 ```text
-commonplan/
-├── README.md
-├── .gitignore                  # ignora node_modules/, dist/, .env, ficheiros gerados
-├── .github/
-│   └── workflows/              # deploy automático para o Azure (não mexer)
-├── frontend/                   # aplicação web (React + Vite)
-│   ├── index.html
-│   ├── vite.config.ts          # inclui o proxy /api → backend
-│   ├── package.json
-│   ├── public/                 # favicon e ficheiros estáticos
-│   └── src/
-│       ├── components/         # componentes reutilizáveis (ex.: settings/, reusable/)
-│       ├── context/            # ThemeContext: tema claro/escuro e idioma
-│       ├── data/               # dados fixos
-│       ├── translations/       # textos em pt.ts e en.ts
-│       ├── types/              # tipos TypeScript
-│       ├── App.tsx
-│       ├── main.tsx
-│       └── index.css           # estilos globais (Tailwind)
-└── backend/                    # servidor (Node.js + TypeScript + Express)
-    ├── package.json
-    ├── .env.example            # modelo do .env (sem password)
-    ├── prisma.config.ts        # configuração do Prisma
-    ├── prisma/
-    │   ├── schema.prisma       # modelos da base de dados
-    │   └── migrations/         # histórico de alterações à BD (gerado pelo Prisma, não editar)
-    └── src/
-        ├── server.ts           # arranca o servidor
-        ├── app.ts              # configura o Express: /api e frontend
-        ├── db.ts               # ligação à base de dados (Prisma)
-        └── routes/             # rotas da API — é aqui que se trabalha
-            ├── index.ts        # regista todas as rotas
-            └── health.ts       # GET /api/health (teste)
+commonplan
+├── backend
+│   ├── prisma
+│   │   ├── schema.prisma        # modelos da base de dados
+│   │   └── seed.ts              # dados de demonstração
+│   └── src
+│       ├── middleware
+│       │   └── auth.ts          # sessão e permissões por papel
+│       ├── routes
+│       │   ├── auth.ts          # login, logout, sessão atual
+│       │   ├── projetos.ts      # projetos, aprovação, equipa
+│       │   ├── planta.ts        # áreas, elementos, snapshots
+│       │   ├── notas.ts         # notas do cliente
+│       │   ├── utilizadores.ts  # listas para formulários
+│       │   └── index.ts
+│       ├── colisoes.ts          # deteção de colisões
+│       └── app.ts
+├── frontend
+│   └── src
+│       ├── api                  # pedidos ao backend
+│       ├── components
+│       │   ├── auth             # rotas protegidas
+│       │   ├── login
+│       │   ├── projetos         # lista, filtros, novo projeto, aprovações
+│       │   ├── editor           # editor 2D, camadas, propriedades, equipa, snapshots
+│       │   ├── notas            # notas do gestor e técnicos
+│       │   ├── cliente          # página do cliente e visualizador de snapshots
+│       │   ├── reusable         # navbar, toasts, clique fora
+│       │   └── settings         # tema e idioma
+│       ├── context              # sessão, tema e traduções
+│       ├── data                 # estilos e listas fixas
+│       ├── pages
+│       ├── translations         # pt / en
+│       ├── types
+│       ├── utils                # tempo relativo, colisões
+│       └── App.tsx
+└── README.md
 ```
 
 ---

@@ -1,16 +1,20 @@
 import { useEffect, useState } from 'react';
-import { useTheme } from '../../context/ThemeContext';
-import { getProjetos } from '../../api/projetos';
 import { getNotas } from '../../api/notas';
-import type { Projeto } from '../../types/projetos';
+import { getProjetos } from '../../api/projetos';
+import { useTheme } from '../../context/ThemeContext';
 import type { Nota } from '../../types/notas';
-import ClienteProjetos from './ClienteProjetos';
+import type { Projeto } from '../../types/projetos';
+import { showToast } from '../reusable/Toasters';
 import ClienteNotas from './ClienteNotas';
+import ClienteProjetos from './ClienteProjetos';
 import ClienteSnapshots from './ClienteSnapshots';
 import NovaNotaModal from './NovaNotaModal';
 
+// "Atlântico Seguros" -> "AS"
+const iniciais = (nome: string) => nome.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
+
 export default function ClienteSection() {
-    const { t } = useTheme();
+    const { t, theme } = useTheme();
 
     // O backend já só devolve os projetos e as notas deste cliente
     const [projetos, setProjetos] = useState<Projeto[]>([]);
@@ -26,14 +30,22 @@ export default function ClienteSection() {
                 setNotas(listaNotas);
                 setProjetoId(listaProjetos[0]?.id ?? null);
             })
+            .catch(() => showToast('error', t('projetos.erroCarregar'), theme))
             .finally(() => setACarregar(false));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const projeto = projetos.find((p) => p.id === projetoId) ?? null;
     const empresa = projetos[0]?.cliente ?? '';
 
+    // Com vários projetos mostra a lista e o total; com um só, mostra esse projeto
     const varios = projetos.length > 1;
-    const correntes = notas.filter((n) => n.estado !== 'Tratada').length;
+    const totalSnapshots = varios
+        ? projetos.reduce((soma, p) => soma + (p.snapshots ?? 0), 0)
+        : projeto?.snapshots ?? 0;
+    const notasCorrentes = notas.filter((n) => n.estado !== 'Tratada').length;
+
+    const adicionarNota = (nova: Nota) => setNotas((anteriores) => [nova, ...anteriores]);
 
     if (aCarregar) {
         return (
@@ -53,14 +65,15 @@ export default function ClienteSection() {
                     </h1>
                     <p className="text-sm text-slate-500 dark:text-gray-400 mt-2">
                         {t('cliente.subtitle')
-                            .replace('{snapshots}', String(varios ? projetos.reduce((soma, p) => soma + (p.snapshots ?? 0), 0) : projeto?.snapshots ?? 0))
-                            .replace('{notas}', String(correntes))}
+                            .replace('{snapshots}', String(totalSnapshots))
+                            .replace('{notas}', String(notasCorrentes))}
                     </p>
                 </div>
 
+                {/* Empresa do cliente */}
                 <div className="flex items-center gap-3 px-4 py-2.5 rounded-lg border border-slate-200 bg-white dark:bg-gray-800 dark:border-gray-700">
                     <span className="w-8 h-8 rounded-full flex items-center justify-center bg-orange-50 text-xs font-semibold text-orange-600 dark:bg-orange-500/15 dark:text-orange-300">
-                        {empresa.split(' ').map((p) => p[0]).slice(0, 2).join('')}
+                        {iniciais(empresa)}
                     </span>
                     <div>
                         <p className="text-sm font-medium text-slate-800 dark:text-white">{empresa}</p>
@@ -69,6 +82,7 @@ export default function ClienteSection() {
                 </div>
             </div>
 
+            {/* Conteúdo */}
             {projetos.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-20 rounded-xl border-2 border-dashed border-slate-300 dark:border-gray-700 text-slate-500 dark:text-gray-400">
                     <i className="ri-folder-open-line text-5xl mb-3"></i>
@@ -84,12 +98,13 @@ export default function ClienteSection() {
                 </div>
             )}
 
+            {/* Modal */}
             <NovaNotaModal
                 aberto={modalAberto}
                 fechar={() => setModalAberto(false)}
                 projetos={projetos}
                 projetoInicial={projetoId}
-                onCriar={(nova) => setNotas((anteriores) => [nova, ...anteriores])}
+                onCriar={adicionarNota}
             />
         </section>
     );

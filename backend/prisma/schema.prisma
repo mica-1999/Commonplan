@@ -1,7 +1,8 @@
 // =====================================================================
 //  CommonPlan — modelos da base de dados
-//   - Depois de alterar: npx prisma migrate dev --name descricao
-//     (cria a migração em prisma/migrations/ e atualiza a base de dados)
+//   - Depois de alterar:
+//       npx prisma migrate dev --name descricao   (cria a migração e atualiza a BD)
+//       npx prisma generate                       (atualiza o cliente do Prisma)
 //   - Nomes iguais aos do diagrama de classes
 // =====================================================================
 generator client {
@@ -41,24 +42,22 @@ model Utilizador {
   id            String         @id @default(uuid())
   nome          String
   email         String         @unique
-  passwordHash  String         // nunca guardar a password em texto
+  passwordHash  String // nunca guardar a password em texto
   papel         Papel
   especialidade Especialidade? // só para técnicos
+  empresa       String? // só para clientes (responsável pelo espaço)
   ativo         Boolean        @default(true)
   criadoEm      DateTime       @default(now())
 
-  empresa       String?        // só para clientes (responsável pelo espaço)
-  projetosCliente Projeto[] @relation("ClienteProjeto")
-  projetosGestor  Projeto[] @relation("GestorProjeto")
-  membroDe        ProjetoMembro[]
-
-  notasCriadas    Nota[] @relation("NotaAutor")
-  notasAtribuidas Nota[] @relation("NotaTecnico")
-  snapshotsCriados Snapshot[] @relation("SnapshotAutor")
-  historicoNotas  HistoricoNota[]
-
   // Relações
-  sessoes Sessao[]
+  sessoes          Sessao[]
+  projetosCliente  Projeto[]       @relation("ClienteProjeto")
+  projetosGestor   Projeto[]       @relation("GestorProjeto")
+  membroDe         ProjetoMembro[]
+  notasCriadas     Nota[]          @relation("NotaAutor")
+  notasAtribuidas  Nota[]          @relation("NotaTecnico")
+  historicoNotas   HistoricoNota[]
+  snapshotsCriados Snapshot[]      @relation("SnapshotAutor")
 }
 
 // Uma sessão por login (o token vai num cookie)
@@ -72,7 +71,6 @@ model Sessao {
   utilizadorId String
   utilizador   Utilizador @relation(fields: [utilizadorId], references: [id], onDelete: Cascade)
 }
-
 
 // =====================================================================
 //  PROJETOS
@@ -92,37 +90,39 @@ model Projeto {
   id           String        @id @default(uuid())
   nome         String
   estado       EstadoProjeto @default(EmPlaneamento)
-  largura      Float         // metros
-  comprimento  Float         // metros
-  motivoRecusa String?
+  largura      Float // metros
+  comprimento  Float // metros
+  motivoRecusa String? // preenchido quando o administrador recusa
   criadoEm     DateTime      @default(now())
   atualizadoEm DateTime      @updatedAt
 
-  clienteId    String
-  cliente      Utilizador    @relation("ClienteProjeto", fields: [clienteId], references: [id])
-  gestorId     String?
-  gestor       Utilizador?   @relation("GestorProjeto", fields: [gestorId], references: [id])
-  membros      ProjetoMembro[]
-  notas        Nota[]
-  areas        Area[]
-  elementos    Elemento[]
-  snapshots    Snapshot[]
+  // Relações
+  clienteId String
+  cliente   Utilizador      @relation("ClienteProjeto", fields: [clienteId], references: [id])
+  gestorId  String? // escolhido na criação ou na aprovação
+  gestor    Utilizador?     @relation("GestorProjeto", fields: [gestorId], references: [id])
+  membros   ProjetoMembro[]
+  areas     Area[]
+  elementos Elemento[]
+  snapshots Snapshot[]
+  notas     Nota[]
 }
 
 // Equipa do projeto: projetistas e técnicos que trabalham nele (gerida pelo gestor)
 model ProjetoMembro {
+  adicionadoEm DateTime @default(now())
+
+  // Relações
   projetoId    String
   projeto      Projeto    @relation(fields: [projetoId], references: [id], onDelete: Cascade)
   utilizadorId String
   utilizador   Utilizador @relation(fields: [utilizadorId], references: [id], onDelete: Cascade)
-  adicionadoEm DateTime   @default(now())
 
   @@id([projetoId, utilizadorId]) // cada pessoa só entra uma vez em cada projeto
 }
 
-
 // =====================================================================
-//  CAMADAS E ELEMENTOS
+//  PLANTA: ÁREAS E ELEMENTOS
 // =====================================================================
 
 // Tipos de elementos da biblioteca interna
@@ -139,19 +139,20 @@ enum TipoElemento {
   Router
 }
 
-// Divisão do espaço com nome (RF-PR-07.1). Medidas em metros.
+// Divisão do espaço com nome. Medidas em metros.
 model Area {
-  id          String     @id @default(uuid())
+  id          String   @id @default(uuid())
   nome        String
   x           Float
   y           Float
   largura     Float
   comprimento Float
-  criadoEm    DateTime   @default(now())
+  criadoEm    DateTime @default(now())
 
-  projetoId   String
-  projeto     Projeto    @relation(fields: [projetoId], references: [id], onDelete: Cascade)
-  elementos   Elemento[]
+  // Relações
+  projetoId String
+  projeto   Projeto    @relation(fields: [projetoId], references: [id], onDelete: Cascade)
+  elementos Elemento[]
 }
 
 // Elemento colocado na planta, numa camada (= especialidade). Medidas em metros.
@@ -169,24 +170,25 @@ model Elemento {
   criadoEm     DateTime      @default(now())
   atualizadoEm DateTime      @updatedAt
 
-  projetoId    String
-  projeto      Projeto       @relation(fields: [projetoId], references: [id], onDelete: Cascade)
-  areaId       String?
-  area         Area?         @relation(fields: [areaId], references: [id], onDelete: SetNull)
+  // Relações
+  projetoId String
+  projeto   Projeto @relation(fields: [projetoId], references: [id], onDelete: Cascade)
+  areaId    String? // a área mais pequena que contém o elemento (calculada no servidor)
+  area      Area?   @relation(fields: [areaId], references: [id], onDelete: SetNull)
 }
 
-
 // =====================================================================
-//  COLISÕES E SNAPSHOTS
+//  SNAPSHOTS
 // =====================================================================
 
-// Versão só de leitura do projeto para o cliente. Só sem colisões
+// Versão só de leitura do projeto para o cliente. Só se cria sem colisões.
 model Snapshot {
-  id          String     @id @default(uuid())
-  versao      Int        // v1, v2, v3…
-  dados       Json       // cópia congelada: dimensões, áreas e elementos
-  criadoEm    DateTime   @default(now())
+  id       String   @id @default(uuid())
+  versao   Int // v1, v2, v3…
+  dados    Json // cópia congelada: dimensões, áreas e elementos
+  criadoEm DateTime @default(now())
 
+  // Relações
   projetoId   String
   projeto     Projeto    @relation(fields: [projetoId], references: [id], onDelete: Cascade)
   criadoPorId String
@@ -195,10 +197,10 @@ model Snapshot {
   @@unique([projetoId, versao])
 }
 
-
 // =====================================================================
 //  NOTAS
 // =====================================================================
+
 enum EstadoNota {
   PorAtribuir
   Atribuida
@@ -206,25 +208,25 @@ enum EstadoNota {
   Tratada
 }
 
-// Nota do cliente sobre o espaço (RF-NT-28, RF-NT-29, RF-NT-30)
+// Nota do cliente sobre o espaço (criada no visualizador de snapshots)
 model Nota {
-  id             Int            @id @default(autoincrement()) // número da nota (#1, #2…)
-  titulo         String
-  mensagem       String
-  local          String         // por agora texto livre; depois ponto/elemento na planta
-  estado         EstadoNota     @default(PorAtribuir)
-  especialidade  Especialidade? // definida pelo gestor ao atribuir
-  criadaEm       DateTime       @default(now())
-  atualizadaEm   DateTime       @updatedAt
+  id            Int            @id @default(autoincrement()) // número da nota (#1, #2…)
+  titulo        String
+  mensagem      String
+  local         String // ponto ou elemento escolhido na planta, em texto
+  estado        EstadoNota     @default(PorAtribuir)
+  especialidade Especialidade? // definida pelo gestor ao atribuir
+  criadaEm      DateTime       @default(now())
+  atualizadaEm  DateTime       @updatedAt
 
-  projetoId      String
-  projeto        Projeto        @relation(fields: [projetoId], references: [id], onDelete: Cascade)
-  autorId        String
-  autor          Utilizador     @relation("NotaAutor", fields: [autorId], references: [id])
-  tecnicoId      String?
-  tecnico        Utilizador?    @relation("NotaTecnico", fields: [tecnicoId], references: [id])
-
-  historico      HistoricoNota[]
+  // Relações
+  projetoId String
+  projeto   Projeto         @relation(fields: [projetoId], references: [id], onDelete: Cascade)
+  autorId   String
+  autor     Utilizador      @relation("NotaAutor", fields: [autorId], references: [id])
+  tecnicoId String?
+  tecnico   Utilizador?     @relation("NotaTecnico", fields: [tecnicoId], references: [id])
+  historico HistoricoNota[]
 }
 
 // Linha do histórico de uma nota (criada, encaminhada, atribuída, recusada…)
@@ -233,8 +235,9 @@ model HistoricoNota {
   texto    String
   criadoEm DateTime @default(now())
 
-  notaId   Int
-  nota     Nota        @relation(fields: [notaId], references: [id], onDelete: Cascade)
-  porId    String?     // null = sistema
-  por      Utilizador? @relation(fields: [porId], references: [id])
+  // Relações
+  notaId Int
+  nota   Nota        @relation(fields: [notaId], references: [id], onDelete: Cascade)
+  porId  String? // null = sistema
+  por    Utilizador? @relation(fields: [porId], references: [id])
 }

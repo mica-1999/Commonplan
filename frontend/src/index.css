@@ -1,20 +1,15 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *)); /* IMPORTANTE PARA O DARK THEME EM TAILWIND */
 
+/* Modo escuro: ativa as classes dark: quando o <html> tem a classe "dark" */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Cores do CommonPlan (bg-brand, text-brand, hover:bg-brand-hover…) */
 @theme {
-  --color-brand: #2F5496;        
+  --color-brand: #2F5496;
   --color-brand-hover: #24437A;
   --color-brand-light: #4472C4;
-  --color-brand-dark: #5B8DEF;   
+  --color-brand-dark: #5B8DEF;
   --color-brand-dark-hover: #4A7BE0;
-}
-
-* {
-  scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
-}
-.dark * {
-  scrollbar-color: #374151 transparent;
 }
 
 :root {
@@ -28,7 +23,6 @@ html {
   padding: 0;
 }
 
-
 body {
   min-height: 100vh;
   margin: 0;
@@ -38,10 +32,22 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-html.dark body { /* IMPORTANTE PARA O DARK THEME */
-  background-color: #0f172a; 
-  color: #e2e8f0;
-}
+/* Modo escuro: fundo, texto e elementos nativos (selects, scrollbars) */
 html.dark {
   color-scheme: dark;
+}
+
+html.dark body {
+  background-color: #111827;
+  color: #e2e8f0;
+}
+
+/* Scrollbars finas, a seguir o tema */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.dark * {
+  scrollbar-color: #374151 transparent;
 }

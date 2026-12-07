@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { getProjetos } from '../../api/projetos';
-import { showToast } from '../reusable/Toasters';
-import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import type { EstadoProjeto, OrdemProjetos, Projeto } from '../../types/projetos';
+import { showToast } from '../reusable/Toasters';
+import AprovacoesPainel from './AprovacoesPainel';
 import NovoProjetoModal from './NovoProjetoModal';
 import ProjetosFiltros from './ProjetosFiltros';
 import ProjetosLista from './ProjetosLista';
-import AprovacoesPainel from './AprovacoesPainel';
 
 // Avisa a navbar (sino) de que o nº de pendentes mudou
 const avisarPendentes = () => window.dispatchEvent(new Event('pendentes-atualizados'));
@@ -20,11 +20,12 @@ export default function ProjetosSection() {
     const podeCriar = utilizador?.papel !== 'Projetista';
     const eAdmin = utilizador?.papel === 'Administrador';
 
-    // Estado dos filtros
+    // Filtros
     const [pesquisa, setPesquisa] = useState('');
     const [estado, setEstado] = useState<EstadoProjeto | 'Todos'>('Todos');
     const [ordem, setOrdem] = useState<OrdemProjetos>('recentes');
 
+    // Dados
     const [projetos, setProjetos] = useState<Projeto[]>([]);
     const [aCarregar, setACarregar] = useState(true);
     const [modalAberto, setModalAberto] = useState(false);
@@ -41,6 +42,12 @@ export default function ProjetosSection() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+    // Novo projeto vai para o topo da lista
+    const adicionarProjeto = (novo: Projeto) => {
+        setProjetos((anteriores) => [novo, ...anteriores]);
+        avisarPendentes();
+    };
+
     // Substitui o projeto alterado (aprovado/recusado) na lista
     const atualizarProjeto = (alterado: Projeto) => {
         setProjetos((anteriores) => anteriores.map((p) => (p.id === alterado.id ? alterado : p)));
@@ -49,6 +56,7 @@ export default function ProjetosSection() {
 
     return (
         <section className="px-8 py-10">
+            {/* Cabeçalho */}
             <div className="flex items-start justify-between mb-8">
                 <div>
                     <h1 className="text-2xl font-bold text-slate-800 dark:text-white">{t('projetos.title')}</h1>
@@ -58,8 +66,12 @@ export default function ProjetosSection() {
                             .replace('{colisoes}', String(comColisoes))}
                     </p>
                 </div>
+
                 {podeCriar && (
-                    <button onClick={() => setModalAberto(true)} className="flex items-center gap-2 px-4 py-2 rounded-lg bg-brand hover:bg-brand-hover text-white font-medium transition-colors cursor-pointer dark:bg-brand-dark dark:hover:bg-brand-dark-hover">
+                    <button
+                        onClick={() => setModalAberto(true)}
+                        className="flex items-center gap-2 px-4 py-2 rounded-lg bg-brand hover:bg-brand-hover text-white font-medium transition-colors cursor-pointer dark:bg-brand-dark dark:hover:bg-brand-dark-hover"
+                    >
                         <i className="ri-add-line"></i>
                         {t('projetos.novo')}
                     </button>
@@ -71,6 +83,7 @@ export default function ProjetosSection() {
                 <AprovacoesPainel projetos={pendentes} onAtualizado={atualizarProjeto} />
             )}
 
+            {/* Filtros + lista */}
             <ProjetosFiltros
                 pesquisa={pesquisa} setPesquisa={setPesquisa}
                 estado={estado} setEstado={setEstado}
@@ -85,14 +98,8 @@ export default function ProjetosSection() {
                 <ProjetosLista projetos={projetos} pesquisa={pesquisa} estado={estado} ordem={ordem} />
             )}
 
-            <NovoProjetoModal
-                aberto={modalAberto}
-                fechar={() => setModalAberto(false)}
-                onCriar={(novo) => {
-                    setProjetos((anteriores) => [novo, ...anteriores]);
-                    avisarPendentes();
-                }}
-            />
+            {/* Modal */}
+            <NovoProjetoModal aberto={modalAberto} fechar={() => setModalAberto(false)} onCriar={adicionarProjeto} />
         </section>
     );
 }

@@ -1,8 +1,8 @@
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../../context/ThemeContext';
-import type { Projeto } from '../../types/projetos';
 import type { Vista } from '../../types/editor';
-import { useRef, useState } from 'react';
+import type { Projeto } from '../../types/projetos';
 import { useClickOutside } from '../reusable/ClickOutside';
 
 type Props = {
@@ -18,27 +18,52 @@ type Props = {
     onSnapshots: () => void;
 };
 
-export default function EditorBarra({ projeto, vista, setVista, colisoes, podeGerirEquipa, onEquipa, onVerColisoes, podeCriarSnapshot, onCriarSnapshot, onSnapshots }: Props) {
+const vistas: Vista[] = ['2D', '3D'];
+
+const botaoSecundario = "flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 text-[13px] font-medium text-slate-600 hover:bg-slate-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 cursor-pointer";
+
+export default function EditorBarra({
+    projeto,
+    vista,
+    setVista,
+    colisoes,
+    podeGerirEquipa,
+    onEquipa,
+    onVerColisoes,
+    podeCriarSnapshot,
+    onCriarSnapshot,
+    onSnapshots,
+}: Props) {
     const navigate = useNavigate();
     const { t } = useTheme();
     const temColisoes = colisoes > 0;
 
-    // Cartão "Não é possível criar o snapshot" (RF-SV-26)
+    // Cartão "Não é possível criar o snapshot" (com colisões ativas)
     const [bloqueado, setBloqueado] = useState(false);
     const cartaoRef = useRef<HTMLDivElement>(null);
     useClickOutside(cartaoRef, setBloqueado);
 
+    // Com colisões nem chega a pedir ao servidor
     const aoCriarSnapshot = () => {
-        if (temColisoes) setBloqueado(true); // nem chega a pedir ao servidor
+        if (temColisoes) setBloqueado(true);
         else onCriarSnapshot();
+    };
+
+    const verColisoesDoCartao = () => {
+        setBloqueado(false);
+        onVerColisoes();
     };
 
     return (
         <div className="h-16 shrink-0 grid grid-cols-[1fr_auto_1fr] items-center px-8 bg-white border-b border-slate-200 dark:bg-gray-800 dark:border-gray-700">
             {/* Voltar + nome */}
             <div className="flex items-center gap-4 min-w-0">
-                <button onClick={() => navigate('/projetos')} className="flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-brand dark:text-gray-400 dark:hover:text-brand-dark cursor-pointer">
-                    <i className="ri-arrow-left-line"></i>{t('navbar.projetos')}
+                <button
+                    onClick={() => navigate('/projetos')}
+                    className="flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-brand dark:text-gray-400 dark:hover:text-brand-dark cursor-pointer"
+                >
+                    <i className="ri-arrow-left-line"></i>
+                    {t('navbar.projetos')}
                 </button>
                 <span className="w-px h-7 bg-slate-200 dark:bg-gray-700"></span>
                 <div className="min-w-0">
@@ -51,7 +76,7 @@ export default function EditorBarra({ projeto, vista, setVista, colisoes, podeGe
 
             {/* 2D / 3D */}
             <div className="flex p-1 rounded-lg bg-slate-100 dark:bg-gray-700">
-                {(['2D', '3D'] as Vista[]).map((v) => (
+                {vistas.map((v) => (
                     <button
                         key={v}
                         onClick={() => setVista(v)}
@@ -66,7 +91,7 @@ export default function EditorBarra({ projeto, vista, setVista, colisoes, podeGe
                 ))}
             </div>
 
-            {/* Colisões + snapshots */}
+            {/* Colisões + equipa + snapshots */}
             <div className="flex items-center justify-end gap-3">
                 <button
                     onClick={onVerColisoes}
@@ -84,13 +109,15 @@ export default function EditorBarra({ projeto, vista, setVista, colisoes, podeGe
                 </button>
 
                 {podeGerirEquipa && (
-                    <button onClick={onEquipa} className="flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 text-[13px] font-medium text-slate-600 hover:bg-slate-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 cursor-pointer">
-                        <i className="ri-team-line"></i>{t('equipa.botao')}
+                    <button onClick={onEquipa} className={botaoSecundario}>
+                        <i className="ri-team-line"></i>
+                        {t('equipa.botao')}
                     </button>
                 )}
 
-                <button onClick={onSnapshots} className="flex items-center gap-1.5 h-9 px-3 rounded-lg border ...">
-                    <i className="ri-history-line"></i>{t('editor.snapshots')}
+                <button onClick={onSnapshots} className={botaoSecundario}>
+                    <i className="ri-history-line"></i>
+                    {t('editor.snapshots')}
                 </button>
 
                 {podeCriarSnapshot && (
@@ -100,21 +127,23 @@ export default function EditorBarra({ projeto, vista, setVista, colisoes, podeGe
                             className={`flex items-center gap-1.5 h-9 px-4 rounded-lg text-[13px] font-semibold cursor-pointer ${
                                 temColisoes
                                     ? 'bg-slate-200 text-slate-400 dark:bg-gray-700 dark:text-gray-500'
-                                    : 'text-white bg-gradient-to-r from-brand to-brand-light shadow-md shadow-brand/20 hover:opacity-90'
+                                    : 'text-white bg-linear-to-r from-brand to-brand-light shadow-md shadow-brand/20 hover:opacity-90'
                             }`}
                         >
-                            <i className="ri-camera-line"></i>{t('editor.criarSnapshot')}
+                            <i className="ri-camera-line"></i>
+                            {t('editor.criarSnapshot')}
                         </button>
 
+                        {/* Cartão de bloqueio */}
                         {bloqueado && (
-                            <div className="absolute right-0 top-11 z-30 w-[340px] p-4 rounded-xl border border-red-200 bg-white shadow-xl dark:bg-gray-800 dark:border-red-500/40">
+                            <div className="absolute right-0 top-11 z-30 w-85 p-4 rounded-xl border border-red-200 bg-white shadow-xl dark:bg-gray-800 dark:border-red-500/40">
                                 <div className="flex gap-3">
                                     <i className="ri-error-warning-fill text-xl text-red-500"></i>
                                     <div>
                                         <p className="text-[15px] font-semibold text-slate-800 dark:text-white">{t('snapshots.bloqueadoTitulo')}</p>
                                         <p className="mt-1 text-[13px] text-slate-500 dark:text-gray-400">{t('snapshots.bloqueadoTexto')}</p>
                                         <button
-                                            onClick={() => { setBloqueado(false); onVerColisoes(); }}
+                                            onClick={verColisoesDoCartao}
                                             className="mt-3 flex items-center gap-1 text-[13px] font-medium text-brand hover:underline cursor-pointer dark:text-brand-dark"
                                         >
                                             {t('snapshots.verColisoes')} <i className="ri-arrow-right-line"></i>

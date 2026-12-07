@@ -1,21 +1,46 @@
 import { Router } from "express";
 import { prisma } from "../db.js";
 import { requireAuth, requirePapel } from "../middleware/auth.js";
-import type { Prisma } from "../generated/prisma/client.js";
 import { detetarColisoes } from "../colisoes.js";
+import type { Prisma } from "../generated/prisma/client.js";
 
 const router = Router();
 
-type ProjetoComCliente = {
-  id: string; nome: string; estado: string; largura: number; comprimento: number;
-  motivoRecusa: string | null; criadoEm: Date; atualizadoEm: Date;
+const DIMENSAO_MAX = 500; // metros
+
+// =====================================================================
+//  FORMATO E AJUDAS
+// =====================================================================
+
+// O que cada projeto traz da base de dados (cliente, gestor e o necessário para a pré-visualização)
+const incluir = {
+  cliente: { select: { nome: true, empresa: true } },
+  gestor: { select: { nome: true } },
+  elementos: { select: { id: true, tipo: true, camada: true, x: true, y: true, largura: true, profundidade: true, rotacao: true } },
+  areas: { select: { x: true, y: true, largura: true, comprimento: true } },
+  _count: { select: { snapshots: true } },
+};
+
+type ElementoPreview = { id: string; tipo: string; camada: string; x: number; y: number; largura: number; profundidade: number; rotacao: number };
+
+type ProjetoCompleto = {
+  id: string;
+  nome: string;
+  estado: string;
+  largura: number;
+  comprimento: number;
+  motivoRecusa: string | null;
+  criadoEm: Date;
+  atualizadoEm: Date;
   cliente: { nome: string; empresa: string | null };
   gestor: { nome: string } | null;
-  elementos: { id: string; tipo: string; camada: string; x: number; y: number; largura: number; profundidade: number; rotacao: number }[];
+  elementos: ElementoPreview[];
   areas: { x: number; y: number; largura: number; comprimento: number }[];
   _count: { snapshots: number };
 };
-const paraFrontend = (p: ProjetoComCliente) => ({
+
+// Formato que o frontend espera (tipo Projeto)
+const paraFrontend = (p: ProjetoCompleto) => ({
   id: p.id,
   nome: p.nome,
   estado: p.estado,
@@ -28,33 +53,44 @@ const paraFrontend = (p: ProjetoComCliente) => ({
   atualizadoEm: p.atualizadoEm.toISOString(),
   preview: {
     areas: p.areas,
-    elementos: p.elementos.map(({ tipo, camada, x, y, largura, profundidade, rotacao }) => ({ tipo, camada, x, y, largura, profundidade, rotacao })),
+    elementos: p.elementos.map(({ id: _id, ...resto }) => resto),
   },
   colisoes: detetarColisoes(p.elementos).length,
   camadas: new Set(p.elementos.map((e) => e.camada)).size,
   snapshots: p._count.snapshots,
 });
 
-const incluirCliente = {
-  cliente: { select: { nome: true, empresa: true } },
-  gestor: { select: { nome: true } },
-  elementos: { select: { id: true, tipo: true, camada: true, x: true, y: true, largura: true, profundidade: true, rotacao: true } },
-  areas: { select: { x: true, y: true, largura: true, comprimento: true } },
-  _count: { select: { snapshots: true } },
-};
+type Utilizador = { id: string; papel: string };
 
-const DIMENSAO_MAX = 500; // metros
+// Projetos que cada papel vê na lista
+function filtroPorPapel(u: Utilizador): Prisma.ProjetoWhereInput {
+  switch (u.papel) {
+    case "Administrador":
+      return {};
+    case "GestorDeProjeto":
+      return { gestorId: u.id };
+    case "ResponsavelPeloEspaco":
+      // O cliente não vê projetos por aprovar nem recusados
+      return { clienteId: u.id, estado: { notIn: ["AguardaAprovacao", "Recusado"] } };
+    default:
+      // Projetista e técnicos: só os projetos onde estão na equipa
+      return { membros: { some: { utilizadorId: u.id } } };
+  }
+}
 
 // Quem pode abrir um projeto: admin, o seu gestor, o seu cliente ou alguém da equipa
-export async function temAcesso(utilizador: { id: string; papel: string }, p: { id: string; gestorId: string | null; clienteId: string }) {
-  if (utilizador.papel === "Administrador") return true;
-  if (utilizador.papel === "GestorDeProjeto") return p.gestorId === utilizador.id;
-  if (utilizador.papel === "ResponsavelPeloEspaco") return p.clienteId === utilizador.id;
-  const membro = await prisma.projetoMembro.findUnique({ where: { projetoId_utilizadorId: { projetoId: p.id, utilizadorId: utilizador.id } } });
+export async function temAcesso(u: Utilizador, p: { id: string; gestorId: string | null; clienteId: string }) {
+  if (u.papel === "Administrador") return true;
+  if (u.papel === "GestorDeProjeto") return p.gestorId === u.id;
+  if (u.papel === "ResponsavelPeloEspaco") return p.clienteId === u.id;
+
+  const membro = await prisma.projetoMembro.findUnique({
+    where: { projetoId_utilizadorId: { projetoId: p.id, utilizadorId: u.id } },
+  });
   return !!membro;
 }
 
-// Equipa de um projeto, no formato do frontend
+// Equipa de um projeto, no formato do frontend (tipo Membro)
 async function listarMembros(projetoId: string) {
   const membros = await prisma.projetoMembro.findMany({
     where: { projetoId },
@@ -64,17 +100,23 @@ async function listarMembros(projetoId: string) {
   return membros.map((m) => m.utilizador);
 }
 
-// GET /api/projetos: lista de projetos (cada papel vê os seus; o admin vê todos)
-router.get("/", requireAuth, async (_req, res) => {
-  const utilizador = res.locals.utilizador;
-  const where: Prisma.ProjetoWhereInput =
-    utilizador.papel === "Administrador" ? {}
-    : utilizador.papel === "GestorDeProjeto" ? { gestorId: utilizador.id }
-    // O cliente não vê projetos por aprovar nem recusados
-    : utilizador.papel === "ResponsavelPeloEspaco" ? { clienteId: utilizador.id, estado: { notIn: ["AguardaAprovacao", "Recusado"] } }
-    : { membros: { some: { utilizadorId: utilizador.id } } }; // projetista e técnicos: só os projetos onde estão na equipa
+// Projeto à espera de aprovação (para aprovar/recusar)
+async function projetoPendente(id: string) {
+  const p = await prisma.projeto.findUnique({ where: { id } });
+  return p && p.estado === "AguardaAprovacao" ? p : null;
+}
 
-  const projetos = await prisma.projeto.findMany({ where, include: incluirCliente, orderBy: { atualizadoEm: "desc" } });
+// =====================================================================
+//  LISTAR E VER
+// =====================================================================
+
+// GET /api/projetos: cada papel vê os seus; o admin vê todos
+router.get("/", requireAuth, async (_req, res) => {
+  const projetos = await prisma.projeto.findMany({
+    where: filtroPorPapel(res.locals.utilizador),
+    include: incluir,
+    orderBy: { atualizadoEm: "desc" },
+  });
   res.json(projetos.map(paraFrontend));
 });
 
@@ -85,28 +127,33 @@ router.get("/pendentes", requireAuth, requirePapel("Administrador"), async (_req
   res.json({ total });
 });
 
-// GET /api/projetos/:id: um projeto (só quem tem acesso: admin, o gestor, o cliente ou a equipa)
+// GET /api/projetos/:id
 router.get("/:id", requireAuth, async (req, res) => {
-  const utilizador = res.locals.utilizador;
-  const p = await prisma.projeto.findUnique({ where: { id: String(req.params.id) }, include: incluirCliente });
-
-  if (!p || !(await temAcesso(utilizador, p))) {
+  const p = await prisma.projeto.findUnique({ where: { id: String(req.params.id) }, include: incluir });
+  if (!p || !(await temAcesso(res.locals.utilizador, p))) {
     res.status(404).json({ error: "Projeto não encontrado" });
     return;
   }
-
   res.json(paraFrontend(p));
 });
 
+// =====================================================================
+//  CRIAR, APROVAR E RECUSAR
+// =====================================================================
+
 // POST /api/projetos: criar projeto a partir de uma planta em branco
-// Fica a aguardar aprovação do administrador
+// Fica sempre a aguardar aprovação do administrador
 router.post("/", requireAuth, requirePapel("Administrador", "GestorDeProjeto", "TecnicoDeEspecialidade"), async (req, res) => {
   const utilizador = res.locals.utilizador;
   const { nome, clienteId, largura, comprimento } = req.body ?? {};
   const l = Number(largura);
   const c = Number(comprimento);
 
-  if (typeof nome !== "string" || !nome.trim() || typeof clienteId !== "string" || !(l > 0) || !(c > 0) || l > DIMENSAO_MAX || c > DIMENSAO_MAX) {
+  const valido =
+    typeof nome === "string" && nome.trim() &&
+    typeof clienteId === "string" &&
+    l > 0 && c > 0 && l <= DIMENSAO_MAX && c <= DIMENSAO_MAX;
+  if (!valido) {
     res.status(400).json({ error: "Dados inválidos" });
     return;
   }
@@ -124,11 +171,12 @@ router.post("/", requireAuth, requirePapel("Administrador", "GestorDeProjeto", "
       comprimento: c,
       estado: "AguardaAprovacao",
       clienteId,
+      // O gestor que cria fica logo como gestor; senão o admin escolhe na aprovação
       gestorId: utilizador.papel === "GestorDeProjeto" ? utilizador.id : null,
       // O técnico que cria o projeto entra logo na equipa
       ...(utilizador.papel === "TecnicoDeEspecialidade" ? { membros: { create: { utilizadorId: utilizador.id } } } : {}),
     },
-    include: incluirCliente,
+    include: incluir,
   });
 
   res.status(201).json(paraFrontend(p));
@@ -137,15 +185,17 @@ router.post("/", requireAuth, requirePapel("Administrador", "GestorDeProjeto", "
 // PATCH /api/projetos/:id/aprovar: o administrador aprova
 // Se o projeto não tiver gestor, tem de escolher um
 router.patch("/:id/aprovar", requireAuth, requirePapel("Administrador"), async (req, res) => {
-  const projeto = await prisma.projeto.findUnique({ where: { id: String(req.params.id) } });
-  if (!projeto || projeto.estado !== "AguardaAprovacao") {
+  const projeto = await projetoPendente(String(req.params.id));
+  if (!projeto) {
     res.status(404).json({ error: "Projeto pendente não encontrado" });
     return;
   }
 
   let gestorId = projeto.gestorId;
   if (!gestorId) {
-    const gestor = await prisma.utilizador.findFirst({ where: { id: String(req.body?.gestorId ?? ""), papel: "GestorDeProjeto", ativo: true } });
+    const gestor = await prisma.utilizador.findFirst({
+      where: { id: String(req.body?.gestorId ?? ""), papel: "GestorDeProjeto", ativo: true },
+    });
     if (!gestor) {
       res.status(400).json({ error: "Escolha um gestor de projeto" });
       return;
@@ -156,7 +206,7 @@ router.patch("/:id/aprovar", requireAuth, requirePapel("Administrador"), async (
   const p = await prisma.projeto.update({
     where: { id: projeto.id },
     data: { estado: "EmPlaneamento", gestorId, motivoRecusa: null },
-    include: incluirCliente,
+    include: incluir,
   });
   res.json(paraFrontend(p));
 });
@@ -169,8 +219,8 @@ router.patch("/:id/recusar", requireAuth, requirePapel("Administrador"), async (
     return;
   }
 
-  const projeto = await prisma.projeto.findUnique({ where: { id: String(req.params.id) } });
-  if (!projeto || projeto.estado !== "AguardaAprovacao") {
+  const projeto = await projetoPendente(String(req.params.id));
+  if (!projeto) {
     res.status(404).json({ error: "Projeto pendente não encontrado" });
     return;
   }
@@ -178,12 +228,16 @@ router.patch("/:id/recusar", requireAuth, requirePapel("Administrador"), async (
   const p = await prisma.projeto.update({
     where: { id: projeto.id },
     data: { estado: "Recusado", motivoRecusa: motivo },
-    include: incluirCliente,
+    include: incluir,
   });
   res.json(paraFrontend(p));
 });
 
-// GET /api/projetos/:id/membros: equipa do projeto
+// =====================================================================
+//  EQUIPA
+// =====================================================================
+
+// GET /api/projetos/:id/membros
 router.get("/:id/membros", requireAuth, async (req, res) => {
   const p = await prisma.projeto.findUnique({ where: { id: String(req.params.id) } });
   if (!p || !(await temAcesso(res.locals.utilizador, p))) {
@@ -209,6 +263,7 @@ router.put("/:id/membros", requireAuth, requirePapel("Administrador", "GestorDeP
     return;
   }
 
+  // Ignora ids que não sejam projetistas ou técnicos ativos
   const validos = await prisma.utilizador.findMany({
     where: { id: { in: ids.map(String) }, papel: { in: ["Projetista", "TecnicoDeEspecialidade"] }, ativo: true },
     select: { id: true },
@@ -218,12 +273,14 @@ router.put("/:id/membros", requireAuth, requirePapel("Administrador", "GestorDeP
   // Remove quem saiu e acrescenta quem entrou
   await prisma.$transaction([
     prisma.projetoMembro.deleteMany({ where: { projetoId: p.id, utilizadorId: { notIn: idsValidos } } }),
-    prisma.projetoMembro.createMany({ data: idsValidos.map((id) => ({ projetoId: p.id, utilizadorId: id })), skipDuplicates: true }),
+    prisma.projetoMembro.createMany({
+      data: idsValidos.map((id) => ({ projetoId: p.id, utilizadorId: id })),
+      skipDuplicates: true,
+    }),
     prisma.projeto.update({ where: { id: p.id }, data: { atualizadoEm: new Date() } }),
   ]);
 
   res.json(await listarMembros(p.id));
 });
-
 
 export default router;

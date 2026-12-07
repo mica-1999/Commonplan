@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
+import { DEMO_PASSWORD, demoAccounts, loginFeatures } from '../../data/loginData';
 import { showToast } from '../reusable/Toasters';
-import { demoAccounts, loginFeatures, DEMO_PASSWORD } from '../../data/loginData';
+
+const inputClass = "w-full px-4 py-3 rounded-lg border border-slate-200 bg-white text-slate-800 placeholder:text-slate-400 shadow-sm focus:ring-2 focus:outline-none focus:ring-brand/40 focus:border-brand dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-brand-dark transition-all duration-200";
+const labelClass = "block text-sm font-medium text-slate-600 dark:text-gray-300";
 
 export default function Login() {
     const navigate = useNavigate();
@@ -44,15 +47,14 @@ export default function Login() {
         await entrar(form.email, form.password, form.rememberMe);
     };
 
-    const inputClass = "w-full px-4 py-3 rounded-lg border border-slate-200 bg-white text-slate-800 placeholder:text-slate-400 shadow-sm focus:ring-2 focus:outline-none focus:ring-brand/40 focus:border-brand dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-brand-dark transition-all duration-200";
-
     return (
         <div className="w-screen h-screen flex justify-center items-center bg-slate-100 dark:bg-gray-900">
-            <div id="layoutBox" className='flex w-full h-full bg-slate-50 dark:bg-gray-800 shadow-lg overflow-hidden'>
+            <div id="layoutBox" className="flex w-full h-full bg-slate-50 dark:bg-gray-800 shadow-lg overflow-hidden">
 
-                {/* ---------- Lado esquerdo: formulário login ---------- */}
-                <div id="leftSide" className='w-full xl:w-[50%] h-full flex flex-col overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'>
-                    <div className='w-full flex items-center px-10 py-6'>
+                {/* ---------- Lado esquerdo: formulário ---------- */}
+                <div id="leftSide" className="w-full xl:w-[50%] h-full flex flex-col overflow-y-auto scrollbar-none [&::-webkit-scrollbar]:hidden">
+                    {/* Logo */}
+                    <div className="w-full flex items-center px-10 py-6">
                         <Link to="/" className="flex items-center">
                             <i className="ri-building-2-line text-[2rem] text-brand dark:text-brand-dark mr-2"></i>
                             <span className="text-slate-800 text-[2rem] font-bold tracking-wide dark:text-white">Common</span>
@@ -60,28 +62,31 @@ export default function Login() {
                         </Link>
                     </div>
 
-                    <div id="loginForm" className='w-full max-w-md mx-auto grow flex flex-col px-6 sm:px-0 pb-10 mt-7'>
+                    <div id="loginForm" className="w-full max-w-md mx-auto grow flex flex-col px-6 sm:px-0 pb-10 mt-7">
                         <form className="space-y-6" onSubmit={handleSubmit}>
+                            {/* Título */}
                             <div className="flex flex-col mb-6 items-center text-center">
                                 <h1 className="text-2xl font-bold text-slate-800 dark:text-white mb-2">{t('login.welcomeBack')}</h1>
                                 <p className="text-slate-500 dark:text-gray-300">{t('login.enterDetails')}</p>
                             </div>
 
+                            {/* Email */}
                             <div className="space-y-2">
-                                <label htmlFor="email" className="block text-sm font-medium text-slate-600 dark:text-gray-300">{t('login.email')}</label>
+                                <label htmlFor="email" className={labelClass}>{t('login.email')}</label>
                                 <input
                                     type="email"
                                     id="email"
                                     autoComplete="email"
                                     value={form.email}
                                     onChange={(e) => setForm({ ...form, email: e.target.value })}
-                                    className={inputClass}
                                     placeholder={t('login.emailPlaceholder')}
+                                    className={inputClass}
                                 />
                             </div>
 
+                            {/* Password */}
                             <div className="space-y-2">
-                                <label htmlFor="password" className="block text-sm font-medium text-slate-600 dark:text-gray-300">{t('login.password')}</label>
+                                <label htmlFor="password" className={labelClass}>{t('login.password')}</label>
                                 <div className="relative">
                                     <input
                                         type={isPasswordVisible ? 'text' : 'password'}
@@ -89,12 +94,13 @@ export default function Login() {
                                         autoComplete="current-password"
                                         value={form.password}
                                         onChange={(e) => setForm({ ...form, password: e.target.value })}
-                                        className={inputClass}
                                         placeholder={t('login.passwordPlaceholder')}
+                                        className={inputClass}
                                     />
                                     <button
                                         type="button"
                                         onClick={() => setIsPasswordVisible(!isPasswordVisible)}
+                                        aria-label={t('login.password')}
                                         className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors cursor-pointer"
                                     >
                                         <i className={`ri-${isPasswordVisible ? 'eye-off' : 'eye'}-line text-lg`}></i>
@@ -102,6 +108,7 @@ export default function Login() {
                                 </div>
                             </div>
 
+                            {/* Lembrar-me */}
                             <div className="flex items-center">
                                 <input
                                     type="checkbox"
@@ -115,6 +122,7 @@ export default function Login() {
                                 </label>
                             </div>
 
+                            {/* Entrar */}
                             <button
                                 type="submit"
                                 disabled={isLoading}
@@ -131,10 +139,10 @@ export default function Login() {
                             </button>
 
                             {/* ---------- Contas de demonstração ---------- */}
-                            <div className='w-full flex items-center justify-center mt-6 gap-3'>
-                                <div className='h-px bg-slate-200 dark:bg-gray-600 grow'></div>
+                            <div className="w-full flex items-center justify-center mt-6 gap-3">
+                                <div className="h-px bg-slate-200 dark:bg-gray-600 grow"></div>
                                 <p className="text-slate-400 dark:text-gray-400 text-sm whitespace-nowrap">{t('login.demoAs')}</p>
-                                <div className='h-px bg-slate-200 dark:bg-gray-600 grow'></div>
+                                <div className="h-px bg-slate-200 dark:bg-gray-600 grow"></div>
                             </div>
 
                             <div id="demoBtns" className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -156,8 +164,8 @@ export default function Login() {
                 </div>
 
                 {/* ---------- Lado direito: apresentação (só em ecrãs grandes) ---------- */}
-                <div id="rightSide" className='hidden xl:flex xl:w-[50%] h-full relative overflow-hidden'>
-                    <div className="relative w-full h-full bg-linear-to-br from-[#4F7FE0] via-[#6E9BF2] to-[#A5C4FA] dark:from-[#1E3A8A] dark:via-[#2F5496] dark:to-brand-dark flex items-center justify-center">
+                <div id="rightSide" className="hidden xl:flex xl:w-[50%] h-full relative overflow-hidden">
+                    <div className="relative w-full h-full bg-linear-to-br from-[#4F7FE0] via-[#6E9BF2] to-[#A5C4FA] dark:from-[#1E3A8A] dark:via-brand dark:to-brand-dark flex items-center justify-center">
 
                         {/* Formas animadas de fundo */}
                         <div className="absolute inset-0 overflow-hidden">
@@ -186,12 +194,7 @@ export default function Login() {
                         </div>
 
                         {/* Grelha de pontos */}
-                        <div className="absolute inset-0 opacity-10">
-                            <div className="w-full h-full" style={{
-                                backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)',
-                                backgroundSize: '30px 30px'
-                            }}></div>
-                        </div>
+                        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] bg-size-[30px_30px]"></div>
                     </div>
                 </div>
             </div>
