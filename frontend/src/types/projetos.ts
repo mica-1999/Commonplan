@@ -28,6 +28,7 @@ export interface Projeto {
     areas: { x: number; y: number; largura: number; comprimento: number }[];
         elementos: { tipo: string; camada: Especialidade; x: number; y: number; largura: number; profundidade: number; rotacao: number }[];
     };
+    snapshots?: number;
 }
 
 export interface Membro {

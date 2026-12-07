@@ -2,7 +2,7 @@ import type { Language, ThemeMode } from "../types/theme";
 import type { EstadoProjeto } from "../types/projetos";
 import type { Especialidade, TipoElemento } from "../types/editor";
 import type { EstadoNota } from "../types/notas";
-import type { EstadoNotaCliente, Snapshot } from "../types/cliente";
+import type { EstadoNotaCliente } from "../types/cliente";
 import type { Papel } from "../types/auth";
 
 export const modeStyles: { id: string; type: ThemeMode; icon: string; activeGradient: string }[] = [
@@ -82,16 +82,6 @@ export const estadoClienteStyles: Record<EstadoNotaCliente, { badge: string; dot
     EmTratamento: { badge: "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300", dot: "bg-amber-600 dark:bg-amber-300", numero: "bg-amber-500" },
     Tratada: { badge: "bg-green-50 text-green-700 dark:bg-green-500/15 dark:text-green-300", dot: "bg-green-600 dark:bg-green-300", numero: "bg-green-500" }
 }
-
-export const snapshotsMock: Snapshot[] = [
-    { id: "s1-4", projetoId: "p1", versao: 4, data: "27/11/2026, 15:12", partilhadaPor: "Gestor Demo", notas: 3 },
-    { id: "s1-3", projetoId: "p1", versao: 3, data: "24/11/2026, 10:40", partilhadaPor: "Gestor Demo", notas: 1 },
-    { id: "s1-2", projetoId: "p1", versao: 2, data: "18/11/2026, 17:05", partilhadaPor: "Gestor Demo", notas: 0 },
-    { id: "s1-1", projetoId: "p1", versao: 1, data: "09/11/2026, 09:30", partilhadaPor: "Gestor Demo", notas: 0 },
-    { id: "s2-2", projetoId: "p2", versao: 2, data: "02/12/2026, 11:00", partilhadaPor: "Gestor Demo", notas: 1 },
-    { id: "s2-1", projetoId: "p2", versao: 1, data: "20/11/2026, 14:20", partilhadaPor: "Gestor Demo", notas: 0 },
-    { id: "s5-1", projetoId: "p5", versao: 1, data: "01/12/2026, 09:15", partilhadaPor: "Gestor Demo", notas: 1 }
-]
 
 export const corCamadaHex: Record<Especialidade, string> = {
     Arquitetura: "#64748B",

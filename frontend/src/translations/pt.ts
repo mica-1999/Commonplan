@@ -195,8 +195,15 @@ const translations = {
         notasAssoc: "notas associadas",
         snapshotSelecionada: "Snapshot selecionada",
         abrir: "Abrir snapshot",
-        abrirDesc: "Abre a snapshot para a visualizar e deixar notas (simulação da Realidade Mista).",
-
+        abrirDesc: "Abre a snapshot para a ver e deixar notas num ponto ou elemento (simulação da Realidade Mista).",
+        notasTratadas: "Tratadas",
+        semTratadas: "Ainda não há notas tratadas"
+    },
+    viewer: {
+        soLeitura: "Só leitura",
+        soCliente: "Só o responsável pelo espaço pode deixar notas.",
+        escolher: "Clique num elemento ou num ponto da planta para deixar uma nota",
+        foraAreas: "Fora das áreas",
     },
     novaNota: {
         titulo: "Nova nota",
@@ -258,6 +265,15 @@ const translations = {
         sistema: "Sistema",
         atribuida: "Nota atribuída",
         erroAtribuir: "Não foi possível atribuir a nota",
+        atribuidaATi: "Atribuída a si",
+        tratada: "Marcar como tratada",
+        recusar: "Recusar",
+        motivoPlaceholder: "Porque não é possível? (o gestor vai reatribuir)",
+        cancelar: "Cancelar",
+        confirmarRecusa: "Confirmar recusa",
+        tratadaOk: "Nota marcada como tratada",
+        recusadaOk: "Nota recusada; voltou ao gestor",
+        erroAcao: "Não foi possível concluir a ação",
     },
     propriedades: {
         titulo: "Propriedades",

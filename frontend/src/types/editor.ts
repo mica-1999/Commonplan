@@ -46,3 +46,9 @@ export interface SnapshotResumo {
     criadoPor: string;
     elementos: number;
 }
+
+export interface SnapshotCompleto extends SnapshotResumo {
+    projetoId: string;
+    projeto: string;
+    dados: { largura: number; comprimento: number; areas: Area[]; elementos: Elemento[] };
+}

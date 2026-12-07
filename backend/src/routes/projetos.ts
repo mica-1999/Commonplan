@@ -13,6 +13,7 @@ type ProjetoComCliente = {
   gestor: { nome: string } | null;
   elementos: { id: string; tipo: string; camada: string; x: number; y: number; largura: number; profundidade: number; rotacao: number }[];
   areas: { x: number; y: number; largura: number; comprimento: number }[];
+  _count: { snapshots: number };
 };
 const paraFrontend = (p: ProjetoComCliente) => ({
   id: p.id,
@@ -30,7 +31,8 @@ const paraFrontend = (p: ProjetoComCliente) => ({
     elementos: p.elementos.map(({ tipo, camada, x, y, largura, profundidade, rotacao }) => ({ tipo, camada, x, y, largura, profundidade, rotacao })),
   },
   colisoes: detetarColisoes(p.elementos).length,
-  camadas: new Set(p.elementos.map((e) => e.camada)).size, // camadas com pelo menos um elemento
+  camadas: new Set(p.elementos.map((e) => e.camada)).size,
+  snapshots: p._count.snapshots,
 });
 
 const incluirCliente = {
@@ -38,6 +40,7 @@ const incluirCliente = {
   gestor: { select: { nome: true } },
   elementos: { select: { id: true, tipo: true, camada: true, x: true, y: true, largura: true, profundidade: true, rotacao: true } },
   areas: { select: { x: true, y: true, largura: true, comprimento: true } },
+  _count: { select: { snapshots: true } },
 };
 
 const DIMENSAO_MAX = 500; // metros

@@ -1,5 +1,5 @@
 import { useTheme } from '../../context/ThemeContext';
-import { estadoStyles, snapshotsMock } from '../../data/layoutData';
+import { estadoStyles } from '../../data/layoutData';
 import type { Projeto } from '../../types/projetos';
 
 type Props = {
@@ -23,7 +23,7 @@ export default function ClienteProjetos({ projetos, projetoId, setProjetoId }: P
 
             {projetos.map((p) => {
                 const ativo = p.id === projetoId;
-                const total = snapshotsMock.filter((s) => s.projetoId === p.id).length;
+                const total = p.snapshots ?? 0;
                 return (
                     <button
                         key={p.id}

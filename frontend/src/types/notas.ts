@@ -17,4 +17,5 @@ export interface Nota {
     tecnico: string | null;
     recebidaEm: string;
     historico: { texto: string; quando: string; por: string | null }[];
+    tecnicoId: string | null;
 }

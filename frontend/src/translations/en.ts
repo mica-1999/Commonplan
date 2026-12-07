@@ -197,7 +197,15 @@ const translations: typeof pt = {
         notasAssoc: "linked notes",
         snapshotSelecionada: "Selected snapshot",
         abrir: "Open snapshot",
-        abrirDesc: "Opens the snapshot to view it and leave notes (Mixed Reality simulation).",
+        abrirDesc: "Opens the snapshot to view it and leave notes on a point or element (Mixed Reality simulation).",
+        notasTratadas: "Handled",
+        semTratadas: "No handled notes yet"
+    },
+    viewer: {
+        soLeitura: "Read-only",
+        soCliente: "Only the space owner can leave notes.",
+        escolher: "Click an element or a point on the plan to leave a note",
+        foraAreas: "Outside the areas",
     },
     novaNota: {
         titulo: "New note",
@@ -259,6 +267,15 @@ const translations: typeof pt = {
         sistema: "System",
         atribuida: "Note assigned",
         erroAtribuir: "Could not assign the note",
+        atribuidaATi: "Assigned to you",
+        tratada: "Mark as handled",
+        recusar: "Refuse",
+        motivoPlaceholder: "Why isn't it possible? (the manager will reassign it)",
+        cancelar: "Cancel",
+        confirmarRecusa: "Confirm refusal",
+        tratadaOk: "Note marked as handled",
+        recusadaOk: "Note refused; sent back to the manager",
+        erroAcao: "Could not complete the action",
     },
     propriedades: {
         titulo: "Properties",

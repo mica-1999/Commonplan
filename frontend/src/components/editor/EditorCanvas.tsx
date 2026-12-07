@@ -20,6 +20,8 @@ type Props = {
     onCancelarArea: () => void;
     onEditarArea: (area: Area) => void;
     idsColisao: Set<string>;
+    onClicarPonto?: (x: number, y: number) => void;
+    marcador?: { x: number; y: number } | null;
 };
 
 const MARGEM = 48;        // espaço à volta da planta (px)
@@ -34,7 +36,7 @@ const ajustar = (v: number, max: number) => Math.min(Math.max(0, Math.round(v * 
 
 type Arrasto = { id: string; inicioX: number; inicioY: number; x0: number; y0: number; x: number; y: number };
 
-export default function EditorCanvas({ largura, comprimento, areas, elementos, camadasVisiveis, camadaEditavel, selecionadoId, setSelecionadoId, onMover, onSoltar, modoArea, podeEditarAreas, onAreaDesenhada, onCancelarArea, onEditarArea, idsColisao }: Props) {
+export default function EditorCanvas({ largura, comprimento, areas, elementos, camadasVisiveis, camadaEditavel, selecionadoId, setSelecionadoId, onMover, onSoltar, modoArea, podeEditarAreas, onAreaDesenhada, onCancelarArea, onEditarArea, idsColisao, onClicarPonto, marcador }: Props) {
     const { t } = useTheme();
     const caixaRef = useRef<HTMLDivElement>(null);
     const svgRef = useRef<SVGSVGElement>(null);
@@ -164,7 +166,11 @@ export default function EditorCanvas({ largura, comprimento, areas, elementos, c
     };
 
     function aoPremir(ev: React.PointerEvent) {
-        if (!modoArea) { setSelecionadoId(null); return; }
+        if (!modoArea) {
+            setSelecionadoId(null);
+            if (onClicarPonto) { const p = pontoEmMetros(ev); onClicarPonto(p.x, p.y); } // visualizador: clicar num ponto
+            return;
+        }
         const p = pontoEmMetros(ev);
         svgRef.current?.setPointerCapture(ev.pointerId);
         setDesenho({ x0: p.x, y0: p.y, x: p.x, y: p.y });
@@ -303,6 +309,14 @@ export default function EditorCanvas({ largura, comprimento, areas, elementos, c
                                 <text x={retangulo.x + retangulo.largura / 2} y={retangulo.y + retangulo.comprimento / 2} fontSize={px(12)} textAnchor="middle" dominantBaseline="central" className="fill-brand dark:fill-brand-dark">
                                     {retangulo.largura} × {retangulo.comprimento} m
                                 </text>
+                            </g>
+                        )}
+
+                        {/* Ponto escolhido para uma nota */}
+                        {marcador && (
+                            <g className="pointer-events-none">
+                                <circle cx={marcador.x} cy={marcador.y} r={px(14)} fill="#EF4444" opacity={0.2} className="animate-pulse" />
+                                <circle cx={marcador.x} cy={marcador.y} r={px(7)} fill="#EF4444" stroke="white" strokeWidth={px(2)} />
                             </g>
                         )}
                     </svg>

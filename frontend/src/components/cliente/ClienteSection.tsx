@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useTheme } from '../../context/ThemeContext';
 import { getProjetos } from '../../api/projetos';
 import { getNotas } from '../../api/notas';
-import { snapshotsMock } from '../../data/layoutData';
 import type { Projeto } from '../../types/projetos';
 import type { Nota } from '../../types/notas';
 import ClienteProjetos from './ClienteProjetos';
@@ -32,7 +31,6 @@ export default function ClienteSection() {
 
     const projeto = projetos.find((p) => p.id === projetoId) ?? null;
     const empresa = projetos[0]?.cliente ?? '';
-    const snapshots = snapshotsMock.filter((s) => s.projetoId === projetoId);
 
     const varios = projetos.length > 1;
     const correntes = notas.filter((n) => n.estado !== 'Tratada').length;
@@ -55,7 +53,7 @@ export default function ClienteSection() {
                     </h1>
                     <p className="text-sm text-slate-500 dark:text-gray-400 mt-2">
                         {t('cliente.subtitle')
-                            .replace('{snapshots}', String(varios ? snapshotsMock.filter((s) => projetos.some((p) => p.id === s.projetoId)).length : snapshots.length))
+                            .replace('{snapshots}', String(varios ? projetos.reduce((soma, p) => soma + (p.snapshots ?? 0), 0) : projeto?.snapshots ?? 0))
                             .replace('{notas}', String(correntes))}
                     </p>
                 </div>
@@ -82,7 +80,7 @@ export default function ClienteSection() {
                         {varios && <ClienteProjetos projetos={projetos} projetoId={projetoId} setProjetoId={setProjetoId} />}
                         <ClienteNotas notas={notas} mostrarProjeto={varios} onNovaNota={() => setModalAberto(true)} />
                     </div>
-                    {projeto && <ClienteSnapshots key={projeto.id} projeto={projeto} snapshots={snapshots} />}
+                    {projeto && <ClienteSnapshots key={projeto.id} projeto={projeto} />}
                 </div>
             )}
 

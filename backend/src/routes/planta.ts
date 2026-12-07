@@ -342,4 +342,18 @@ router.post("/projetos/:id/snapshots", requireAuth, async (req, res) => {
   res.status(201).json(resumoSnapshot(snapshot));
 });
 
+// GET /api/snapshots/:id: um snapshot completo (cópia congelada da planta)
+router.get("/snapshots/:id", requireAuth, async (req, res) => {
+  const s = await prisma.snapshot.findUnique({
+    where: { id: String(req.params.id) },
+    include: { criadoPor: { select: { nome: true } }, projeto: { select: { nome: true } } },
+  });
+  const p = s && (await projetoComAcesso(s.projetoId, res));
+  if (!s || !p) {
+    if (!res.headersSent) res.status(404).json({ error: "Snapshot não encontrado" });
+    return;
+  }
+  res.json({ ...resumoSnapshot(s), projetoId: s.projetoId, projeto: s.projeto.nome, dados: s.dados });
+});
+
 export default router;

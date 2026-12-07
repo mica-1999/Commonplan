@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { showToast } from '../reusable/Toasters';
-import { atribuirNota } from '../../api/notas';
+import { atribuirNota, tratarNota, recusarNota } from '../../api/notas';
 import { getMembros } from '../../api/projetos';
 import { estadoNotaStyles } from '../../data/layoutData';
 import { tempoRelativo } from '../../utils/tempo';
@@ -24,6 +24,14 @@ export default function NotaDetalhe({ nota, onAtualizada }: Props) {
     const [tecnicoId, setTecnicoId] = useState('');
     const [aGuardar, setAGuardar] = useState(false);
 
+    const [aRecusar, setARecusar] = useState(false);
+    const [motivo, setMotivo] = useState('');
+
+    // O técnico a quem a nota foi atribuída pode tratar ou recusar
+    const eMeuTrabalho =
+        !!nota && nota.estado === 'Atribuida' &&
+        utilizador?.papel === 'TecnicoDeEspecialidade' && nota.tecnicoId === utilizador.id;
+
     const podeAtribuir =
         !!nota &&
         (nota.estado === 'PorAtribuir' || nota.estado === 'Recusada') &&
@@ -31,12 +39,14 @@ export default function NotaDetalhe({ nota, onAtualizada }: Props) {
 
     // Técnicos da equipa do projeto desta nota
     useEffect(() => {
+        setARecusar(false);
+        setMotivo('');
         setTecnicoId('');
         if (!nota || !podeAtribuir) return;
         getMembros(nota.projetoId)
             .then((membros) => setTecnicos(membros.filter((m) => m.papel === 'TecnicoDeEspecialidade')))
             .catch(() => setTecnicos([]));
-    }, [nota?.id, podeAtribuir]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [nota?.id, podeAtribuir,]); // eslint-disable-line react-hooks/exhaustive-deps
 
     async function atribuir() {
         if (!nota || !tecnicoId) return;
@@ -46,6 +56,34 @@ export default function NotaDetalhe({ nota, onAtualizada }: Props) {
             showToast('success', t('notaDetalhe.atribuida'), theme);
         } catch {
             showToast('error', t('notaDetalhe.erroAtribuir'), theme);
+        } finally {
+            setAGuardar(false);
+        }
+    }
+
+        async function tratar() {
+        if (!nota) return;
+        setAGuardar(true);
+        try {
+            onAtualizada(await tratarNota(nota.id));
+            showToast('success', t('notaDetalhe.tratadaOk'), theme);
+        } catch {
+            showToast('error', t('notaDetalhe.erroAcao'), theme);
+        } finally {
+            setAGuardar(false);
+        }
+    }
+
+    async function recusar() {
+        if (!nota || !motivo.trim()) return;
+        setAGuardar(true);
+        try {
+            onAtualizada(await recusarNota(nota.id, motivo.trim()));
+            showToast('success', t('notaDetalhe.recusadaOk'), theme);
+            setARecusar(false);
+            setMotivo('');
+        } catch {
+            showToast('error', t('notaDetalhe.erroAcao'), theme);
         } finally {
             setAGuardar(false);
         }
@@ -135,6 +173,51 @@ export default function NotaDetalhe({ nota, onAtualizada }: Props) {
                             <i className="ri-user-settings-line text-slate-400"></i>
                             {nota.tecnico}{nota.especialidade ? ` · ${t(`editor.camadas.${nota.especialidade}`)}` : ''}
                         </p>
+                    </div>
+                )}
+
+                {/* Técnico: tratar ou recusar a nota que lhe foi atribuída */}
+                {eMeuTrabalho && (
+                    <div className="p-3 rounded-lg border border-blue-200 bg-blue-50 dark:bg-brand-dark/10 dark:border-brand-dark/40">
+                        <p className="text-[11px] font-semibold tracking-wider uppercase text-brand mb-2 dark:text-brand-dark">{t('notaDetalhe.atribuidaATi')}</p>
+
+                        {!aRecusar ? (
+                            <div className="flex gap-2">
+                                <button
+                                    onClick={() => setARecusar(true)}
+                                    disabled={aGuardar}
+                                    className="flex-1 h-10 rounded-lg border border-red-200 bg-white text-[13px] font-medium text-red-600 hover:bg-red-50 cursor-pointer disabled:opacity-60 dark:bg-gray-900 dark:border-red-500/40 dark:text-red-400 dark:hover:bg-red-500/10"
+                                >
+                                    <i className="ri-close-circle-line mr-1"></i>{t('notaDetalhe.recusar')}
+                                </button>
+                                <button
+                                    onClick={tratar}
+                                    disabled={aGuardar}
+                                    className="flex-1 h-10 rounded-lg bg-emerald-600 text-[13px] font-semibold text-white hover:bg-emerald-700 cursor-pointer disabled:opacity-60"
+                                >
+                                    <i className="ri-check-line mr-1"></i>{t('notaDetalhe.tratada')}
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="space-y-2">
+                                <textarea
+                                    autoFocus
+                                    value={motivo}
+                                    onChange={(e) => setMotivo(e.target.value)}
+                                    rows={3}
+                                    placeholder={t('notaDetalhe.motivoPlaceholder')}
+                                    className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-[13px] text-slate-700 resize-none focus:outline-none focus:border-red-400 dark:bg-gray-900 dark:border-gray-700 dark:text-gray-200"
+                                />
+                                <div className="flex gap-2">
+                                    <button onClick={() => { setARecusar(false); setMotivo(''); }} className="flex-1 h-9 rounded-lg border border-slate-200 bg-white text-[13px] font-medium text-slate-600 hover:bg-slate-50 cursor-pointer dark:bg-gray-900 dark:border-gray-700 dark:text-gray-300">
+                                        {t('notaDetalhe.cancelar')}
+                                    </button>
+                                    <button onClick={recusar} disabled={aGuardar || !motivo.trim()} className="flex-1 h-9 rounded-lg bg-red-600 text-[13px] font-semibold text-white hover:bg-red-700 cursor-pointer disabled:opacity-50">
+                                        {t('notaDetalhe.confirmarRecusa')}
+                                    </button>
+                                </div>
+                            </div>
+                        )}
                     </div>
                 )}
 

@@ -2,6 +2,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { estadoClienteStyles, estadoParaCliente } from '../../data/layoutData';
 import type { Nota } from '../../types/notas';
 import { tempoRelativo } from '../../utils/tempo';
+import { useState } from 'react';
 
 type Props = {
     notas: Nota[];
@@ -12,9 +13,12 @@ type Props = {
 export default function ClienteNotas({ notas, mostrarProjeto, onNovaNota }: Props) {
     const { t, language } = useTheme();
 
-    const correntes = notas
-        .filter((n) => n.estado !== 'Tratada')
-        .sort((a, b) => new Date(b.recebidaEm).getTime() - new Date(a.recebidaEm).getTime());
+    const [ver, setVer] = useState<'correntes' | 'tratadas'>('correntes');
+
+    const ordenar = (a: Nota, b: Nota) => new Date(b.recebidaEm).getTime() - new Date(a.recebidaEm).getTime();
+    const correntes = notas.filter((n) => n.estado !== 'Tratada').sort(ordenar);
+    const tratadas = notas.filter((n) => n.estado === 'Tratada').sort(ordenar);
+    const lista = ver === 'correntes' ? correntes : tratadas;
 
     const colunas = mostrarProjeto
         ? "grid grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_120px_90px] items-center gap-3"
@@ -23,10 +27,24 @@ export default function ClienteNotas({ notas, mostrarProjeto, onNovaNota }: Prop
     return (
         <div className="rounded-lg border border-slate-200 bg-white overflow-hidden dark:bg-gray-800 dark:border-gray-700">
             <div className="flex items-center justify-between h-12 px-4 border-b border-slate-200 dark:border-gray-700">
-                <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-white">
-                    {t('cliente.notasCorrentes')}
-                    <span className="px-1.5 rounded bg-blue-50 text-[11px] text-brand dark:bg-brand-dark/15 dark:text-brand-dark">{correntes.length}</span>
-                </h2>
+                <div className="flex p-0.5 rounded-lg bg-slate-100 dark:bg-gray-900">
+                    {(['correntes', 'tratadas'] as const).map((v) => (
+                        <button
+                            key={v}
+                            onClick={() => setVer(v)}
+                            className={`flex items-center gap-2 h-8 px-3 rounded-md text-[13px] cursor-pointer transition-colors ${
+                                ver === v
+                                    ? 'bg-white font-semibold text-slate-800 shadow-sm dark:bg-gray-800 dark:text-white'
+                                    : 'text-slate-500 hover:text-slate-700 dark:text-gray-400 dark:hover:text-white'
+                            }`}
+                        >
+                            {t(v === 'correntes' ? 'cliente.notasCorrentes' : 'cliente.notasTratadas')}
+                            <span className="px-1.5 rounded bg-blue-50 text-[11px] text-brand dark:bg-brand-dark/15 dark:text-brand-dark">
+                                {v === 'correntes' ? correntes.length : tratadas.length}
+                            </span>
+                        </button>
+                    ))}
+                </div>
                 <button onClick={onNovaNota} className="flex items-center gap-1.5 h-8 px-3 rounded-lg bg-brand text-[13px] font-medium text-white hover:bg-brand-hover cursor-pointer dark:bg-brand-dark dark:hover:bg-brand-dark-hover">
                     <i className="ri-add-line"></i>{t('cliente.novaNota')}
                 </button>
@@ -39,9 +57,9 @@ export default function ClienteNotas({ notas, mostrarProjeto, onNovaNota }: Prop
                 <span>{t('cliente.enviada')}</span>
             </div>
 
-            {correntes.length === 0 && <p className="py-12 text-center text-sm text-slate-400">{t('cliente.semNotas')}</p>}
+            {lista.length === 0 && <p className="py-12 text-center text-sm text-slate-400">{t('cliente.semNotas')}</p>}
 
-            {correntes.map((n) => {
+            {lista.map((n) => {
                 const estado = estadoParaCliente[n.estado];
                 return (
                     <div key={n.id} className="flex items-center gap-3 px-4 py-3 border-b border-slate-100 dark:border-gray-700">

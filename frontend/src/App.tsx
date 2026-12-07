@@ -7,6 +7,7 @@ import LoginPage from './pages/Login'
 import Projetos from './pages/Projetos'
 import Editor from './pages/Editor';
 import Notas from './pages/Notas';
+import Snapshot from './pages/Snapshot';
 
 function App() {
   const { utilizador } = useAuth();
@@ -22,6 +23,7 @@ function App() {
           <Route path="/projetos" element={<Projetos />} />
           <Route path="/projetos/:id" element={<Editor />} />
           <Route path="/notas" element={<Notas />} />
+          <Route path="/snapshots/:id" element={<Snapshot />} />
         </Route>
 
         {/* Qualquer outro endereço → projetos (ou login, se não houver sessão) */}

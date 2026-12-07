@@ -28,6 +28,7 @@ const paraFrontend = (n: NotaCompleta) => ({
   autor: n.autor.nome,
   empresa: n.autor.empresa,
   tecnico: n.tecnico?.nome ?? null,
+  tecnicoId: n.tecnicoId,
   recebidaEm: n.criadaEm.toISOString(),
   historico: n.historico.map((h) => ({ texto: h.texto, quando: h.criadoEm.toISOString(), por: h.por?.nome ?? null })),
 });
@@ -120,6 +121,58 @@ router.patch("/:id/atribuir", requireAuth, requirePapel("Administrador", "Gestor
       tecnicoId: tecnico.id,
       especialidade: tecnico.especialidade,
       historico: { create: { texto: `Atribuída a ${tecnico.nome}`, porId: utilizador.id } },
+    },
+    include: incluir,
+  });
+  res.json(paraFrontend(atualizada));
+});
+
+// O técnico só pode mexer em notas que lhe foram atribuídas e ainda estão "Atribuída"
+async function notaDoTecnico(id: number, tecnicoId: string) {
+  const nota = await prisma.nota.findUnique({ where: { id } });
+  return nota && nota.tecnicoId === tecnicoId && nota.estado === "Atribuida" ? nota : null;
+}
+
+// PATCH /api/notas/:id/tratar: o técnico resolveu o pedido
+router.patch("/:id/tratar", requireAuth, requirePapel("TecnicoDeEspecialidade"), async (req, res) => {
+  const utilizador = res.locals.utilizador;
+  const nota = await notaDoTecnico(Number(req.params.id), utilizador.id);
+  if (!nota) {
+    res.status(404).json({ error: "Nota não encontrada" });
+    return;
+  }
+
+  const atualizada = await prisma.nota.update({
+    where: { id: nota.id },
+    data: {
+      estado: "Tratada",
+      historico: { create: { texto: "Marcada como tratada", porId: utilizador.id } },
+    },
+    include: incluir,
+  });
+  res.json(paraFrontend(atualizada));
+});
+
+// PATCH /api/notas/:id/recusar: o técnico recusa, com motivo; volta ao gestor para reatribuir
+router.patch("/:id/recusar", requireAuth, requirePapel("TecnicoDeEspecialidade"), async (req, res) => {
+  const utilizador = res.locals.utilizador;
+  const motivo = typeof req.body?.motivo === "string" ? req.body.motivo.trim() : "";
+  if (!motivo) {
+    res.status(400).json({ error: "Indique o motivo" });
+    return;
+  }
+
+  const nota = await notaDoTecnico(Number(req.params.id), utilizador.id);
+  if (!nota) {
+    res.status(404).json({ error: "Nota não encontrada" });
+    return;
+  }
+
+  const atualizada = await prisma.nota.update({
+    where: { id: nota.id },
+    data: {
+      estado: "Recusada",
+      historico: { create: { texto: `Recusada: ${motivo}`, porId: utilizador.id } },
     },
     include: incluir,
   });

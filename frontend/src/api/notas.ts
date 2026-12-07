@@ -25,3 +25,19 @@ export async function atribuirNota(id: number, tecnicoId: string): Promise<Nota>
     if (!res.ok) throw new Error("Erro ao atribuir nota");
     return res.json();
 }
+
+export async function tratarNota(id: number): Promise<Nota> {
+    const res = await fetch(`/api/notas/${id}/tratar`, { method: "PATCH" });
+    if (!res.ok) throw new Error("Erro ao marcar como tratada");
+    return res.json();
+}
+
+export async function recusarNota(id: number, motivo: string): Promise<Nota> {
+    const res = await fetch(`/api/notas/${id}/recusar`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ motivo }),
+    });
+    if (!res.ok) throw new Error("Erro ao recusar nota");
+    return res.json();
+}
