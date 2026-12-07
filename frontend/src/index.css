@@ -9,6 +9,14 @@
   --color-brand-dark-hover: #4A7BE0;
 }
 
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+.dark * {
+  scrollbar-color: #374151 transparent; /* gray-700 */
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -19,6 +27,7 @@ html {
   margin: 0;
   padding: 0;
 }
+
 
 body {
   min-height: 100vh;
@@ -32,4 +41,7 @@ body {
 html.dark body { /* IMPORTANTE PARA O DARK THEME */
   background-color: #0f172a; 
   color: #e2e8f0;
+}
+html.dark {
+  color-scheme: dark;
 }

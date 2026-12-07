@@ -54,6 +54,7 @@ model Utilizador {
 
   notasCriadas    Nota[] @relation("NotaAutor")
   notasAtribuidas Nota[] @relation("NotaTecnico")
+  snapshotsCriados Snapshot[] @relation("SnapshotAutor")
   historicoNotas  HistoricoNota[]
 
   // Relações
@@ -105,6 +106,7 @@ model Projeto {
   notas        Nota[]
   areas        Area[]
   elementos    Elemento[]
+  snapshots    Snapshot[]
 }
 
 // Equipa do projeto: projetistas e técnicos que trabalham nele (gerida pelo gestor)
@@ -175,8 +177,23 @@ model Elemento {
 
 
 // =====================================================================
-//  COLISÕES E SNAPSHOTS (fazer depois)
+//  COLISÕES E SNAPSHOTS
 // =====================================================================
+
+// Versão só de leitura do projeto para o cliente. Só sem colisões
+model Snapshot {
+  id          String     @id @default(uuid())
+  versao      Int        // v1, v2, v3…
+  dados       Json       // cópia congelada: dimensões, áreas e elementos
+  criadoEm    DateTime   @default(now())
+
+  projetoId   String
+  projeto     Projeto    @relation(fields: [projetoId], references: [id], onDelete: Cascade)
+  criadoPorId String
+  criadoPor   Utilizador @relation("SnapshotAutor", fields: [criadoPorId], references: [id])
+
+  @@unique([projetoId, versao])
+}
 
 
 // =====================================================================

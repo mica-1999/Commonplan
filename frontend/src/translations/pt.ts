@@ -299,6 +299,17 @@ const translations = {
         guardada: "Área guardada",
         eliminada: "Área eliminada",
     },
+    colisoes: { titulo: "Colisão detetada", sobreposto: "Sobreposto a" },
+    snapshots: {
+        titulo: "Snapshots",
+        subtitulo: "Versões só de leitura partilhadas com o cliente",
+        vazio: "Ainda não foi criado nenhum snapshot",
+        atual: "Atual",
+        criado: "Snapshot v{v} criado",
+        bloqueadoTitulo: "Não é possível criar o snapshot",
+        bloqueadoTexto: "Existem colisões ativas no projeto. Resolva-as antes de criar um snapshot.",
+        verColisoes: "Ver colisões",
+    },
 };
 
 

@@ -10,6 +10,7 @@ type Props = {
     onGuardar: (dados: Partial<Elemento>) => void;
     onDuplicar: () => void;
     onEliminar: () => void;
+    colisoes: Elemento[];
 };
 
 // Campos numéricos (metros e graus)
@@ -22,7 +23,7 @@ const camposNumericos = [
 
 const input = "w-full h-[38px] rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:outline-none focus:border-brand focus:ring-3 focus:ring-brand/20 disabled:bg-slate-50 disabled:text-slate-500 disabled:cursor-not-allowed dark:bg-gray-900 dark:border-gray-700 dark:text-white dark:disabled:bg-gray-800 dark:disabled:text-gray-400";
 
-export default function PropriedadesPainel({ elemento, areas, podeEditar, onGuardar, onDuplicar, onEliminar }: Props) {
+export default function PropriedadesPainel({ elemento, areas, podeEditar, onGuardar, onDuplicar, onEliminar, colisoes }: Props) {
     const { t } = useTheme();
 
     // Rascunho dos campos: só é guardado ao sair do campo (blur) ou com Enter
@@ -92,6 +93,22 @@ export default function PropriedadesPainel({ elemento, areas, podeEditar, onGuar
                 <div className="flex gap-2 p-3 mb-4 rounded-lg bg-slate-50 text-xs text-slate-500 dark:bg-gray-900 dark:text-gray-400">
                     <i className="ri-lock-line text-sm"></i>
                     <span>{t('propriedades.bloqueado').replace('{camada}', t(`editor.camadas.${elemento.camada}`))}</span>
+                </div>
+            )}
+
+            {/* Colisão detetada (RF-SV-26) */}
+            {colisoes.length > 0 && (
+                <div className="p-3 mb-4 rounded-lg border border-red-200 bg-red-50 dark:bg-red-500/10 dark:border-red-500/30">
+                    <p className="flex items-center gap-1.5 text-sm font-semibold text-red-600 dark:text-red-400">
+                        <i className="ri-error-warning-fill"></i>{t('colisoes.titulo')}
+                    </p>
+                    <ul className="mt-1.5 space-y-0.5">
+                        {colisoes.map((c) => (
+                            <li key={c.id} className="text-xs text-slate-600 dark:text-gray-300">
+                                {t('colisoes.sobreposto')} <span className="font-medium">{c.nome}</span> ({t(`editor.camadas.${c.camada}`)})
+                            </li>
+                        ))}
+                    </ul>
                 </div>
             )}
 

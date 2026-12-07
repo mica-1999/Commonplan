@@ -38,3 +38,11 @@ export interface Planta {
     areas: Area[];
     elementos: Elemento[];
 }
+
+export interface SnapshotResumo {
+    id: string;
+    versao: number;
+    criadoEm: string;
+    criadoPor: string;
+    elementos: number;
+}

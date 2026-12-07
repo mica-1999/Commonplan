@@ -2,6 +2,8 @@ import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../../context/ThemeContext';
 import type { Projeto } from '../../types/projetos';
 import type { Vista } from '../../types/editor';
+import { useRef, useState } from 'react';
+import { useClickOutside } from '../reusable/ClickOutside';
 
 type Props = {
     projeto: Projeto;
@@ -10,12 +12,26 @@ type Props = {
     colisoes: number;
     podeGerirEquipa: boolean;
     onEquipa: () => void;
+    onVerColisoes: () => void;
+    podeCriarSnapshot: boolean;
+    onCriarSnapshot: () => void;
+    onSnapshots: () => void;
 };
 
-export default function EditorBarra({ projeto, vista, setVista, colisoes, podeGerirEquipa, onEquipa }: Props) {
+export default function EditorBarra({ projeto, vista, setVista, colisoes, podeGerirEquipa, onEquipa, onVerColisoes, podeCriarSnapshot, onCriarSnapshot, onSnapshots }: Props) {
     const navigate = useNavigate();
     const { t } = useTheme();
     const temColisoes = colisoes > 0;
+
+    // Cartão "Não é possível criar o snapshot" (RF-SV-26)
+    const [bloqueado, setBloqueado] = useState(false);
+    const cartaoRef = useRef<HTMLDivElement>(null);
+    useClickOutside(cartaoRef, setBloqueado);
+
+    const aoCriarSnapshot = () => {
+        if (temColisoes) setBloqueado(true); // nem chega a pedir ao servidor
+        else onCriarSnapshot();
+    };
 
     return (
         <div className="h-16 shrink-0 grid grid-cols-[1fr_auto_1fr] items-center px-8 bg-white border-b border-slate-200 dark:bg-gray-800 dark:border-gray-700">
@@ -52,16 +68,20 @@ export default function EditorBarra({ projeto, vista, setVista, colisoes, podeGe
 
             {/* Colisões + snapshots */}
             <div className="flex items-center justify-end gap-3">
-                <span className={`flex items-center gap-1.5 h-9 px-3 rounded-lg text-[13px] font-medium ${
-                    temColisoes
-                        ? 'bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-400'
-                        : 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400'
-                }`}>
+                <button
+                    onClick={onVerColisoes}
+                    disabled={!temColisoes}
+                    className={`flex items-center gap-1.5 h-9 px-3 rounded-lg text-[13px] font-medium ${
+                        temColisoes
+                            ? 'bg-red-50 text-red-600 hover:bg-red-100 cursor-pointer dark:bg-red-500/15 dark:text-red-400 dark:hover:bg-red-500/25'
+                            : 'bg-emerald-50 text-emerald-600 cursor-default dark:bg-emerald-500/15 dark:text-emerald-400'
+                    }`}
+                >
                     <i className={temColisoes ? 'ri-error-warning-fill' : 'ri-checkbox-circle-fill'}></i>
                     {temColisoes
                         ? `${colisoes} ${t(colisoes === 1 ? 'editor.colisaoAtiva' : 'editor.colisoesAtivas')}`
                         : t('editor.semColisoes')}
-                </span>
+                </button>
 
                 {podeGerirEquipa && (
                     <button onClick={onEquipa} className="flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 text-[13px] font-medium text-slate-600 hover:bg-slate-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 cursor-pointer">
@@ -69,16 +89,42 @@ export default function EditorBarra({ projeto, vista, setVista, colisoes, podeGe
                     </button>
                 )}
 
-                <button className="flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 text-[13px] font-medium text-slate-600 hover:bg-slate-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 cursor-pointer">
+                <button onClick={onSnapshots} className="flex items-center gap-1.5 h-9 px-3 rounded-lg border ...">
                     <i className="ri-history-line"></i>{t('editor.snapshots')}
                 </button>
 
-                <button
-                    disabled={temColisoes}
-                    className="flex items-center gap-1.5 h-9 px-4 rounded-lg text-[13px] font-semibold text-white bg-gradient-to-r from-brand to-brand-light shadow-md shadow-brand/20 hover:opacity-90 cursor-pointer disabled:from-slate-200 disabled:to-slate-200 disabled:text-slate-400 disabled:shadow-none disabled:cursor-not-allowed dark:disabled:from-gray-700 dark:disabled:to-gray-700"
-                >
-                    <i className="ri-camera-line"></i>{t('editor.criarSnapshot')}
-                </button>
+                {podeCriarSnapshot && (
+                    <div ref={cartaoRef} className="relative">
+                        <button
+                            onClick={aoCriarSnapshot}
+                            className={`flex items-center gap-1.5 h-9 px-4 rounded-lg text-[13px] font-semibold cursor-pointer ${
+                                temColisoes
+                                    ? 'bg-slate-200 text-slate-400 dark:bg-gray-700 dark:text-gray-500'
+                                    : 'text-white bg-gradient-to-r from-brand to-brand-light shadow-md shadow-brand/20 hover:opacity-90'
+                            }`}
+                        >
+                            <i className="ri-camera-line"></i>{t('editor.criarSnapshot')}
+                        </button>
+
+                        {bloqueado && (
+                            <div className="absolute right-0 top-11 z-30 w-[340px] p-4 rounded-xl border border-red-200 bg-white shadow-xl dark:bg-gray-800 dark:border-red-500/40">
+                                <div className="flex gap-3">
+                                    <i className="ri-error-warning-fill text-xl text-red-500"></i>
+                                    <div>
+                                        <p className="text-[15px] font-semibold text-slate-800 dark:text-white">{t('snapshots.bloqueadoTitulo')}</p>
+                                        <p className="mt-1 text-[13px] text-slate-500 dark:text-gray-400">{t('snapshots.bloqueadoTexto')}</p>
+                                        <button
+                                            onClick={() => { setBloqueado(false); onVerColisoes(); }}
+                                            className="mt-3 flex items-center gap-1 text-[13px] font-medium text-brand hover:underline cursor-pointer dark:text-brand-dark"
+                                        >
+                                            {t('snapshots.verColisoes')} <i className="ri-arrow-right-line"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                )}
             </div>
         </div>
     );

@@ -2,6 +2,7 @@ import { Router } from "express";
 import { prisma } from "../db.js";
 import { requireAuth, requirePapel } from "../middleware/auth.js";
 import type { Prisma } from "../generated/prisma/client.js";
+import { detetarColisoes } from "../colisoes.js";
 
 const router = Router();
 
@@ -10,6 +11,7 @@ type ProjetoComCliente = {
   motivoRecusa: string | null; criadoEm: Date; atualizadoEm: Date;
   cliente: { nome: string; empresa: string | null };
   gestor: { nome: string } | null;
+  elementos: { id: string; camada: string; x: number; y: number; largura: number; profundidade: number; rotacao: number }[];
 };
 const paraFrontend = (p: ProjetoComCliente) => ({
   id: p.id,
@@ -22,13 +24,14 @@ const paraFrontend = (p: ProjetoComCliente) => ({
   motivoRecusa: p.motivoRecusa,
   criadoEm: p.criadoEm.toISOString(),
   atualizadoEm: p.atualizadoEm.toISOString(),
-  colisoes: 0, // quando houver elementos
-  camadas: 0,  // quando houver elementos
+  colisoes: detetarColisoes(p.elementos).length,
+  camadas: new Set(p.elementos.map((e) => e.camada)).size, // camadas com pelo menos um elemento
 });
 
 const incluirCliente = {
   cliente: { select: { nome: true, empresa: true } },
   gestor: { select: { nome: true } },
+  elementos: { select: { id: true, camada: true, x: true, y: true, largura: true, profundidade: true, rotacao: true } },
 };
 
 const DIMENSAO_MAX = 500; // metros

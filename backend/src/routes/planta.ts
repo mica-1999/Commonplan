@@ -3,6 +3,7 @@ import { prisma } from "../db.js";
 import { requireAuth } from "../middleware/auth.js";
 import { temAcesso } from "./projetos.js";
 import type { Especialidade, TipoElemento } from "../generated/prisma/client.js";
+import { detetarColisoes } from "../colisoes.js";
 
 const router = Router();
 
@@ -271,6 +272,74 @@ router.delete("/areas/:id", requireAuth, async (req, res) => {
   await prisma.area.delete({ where: { id: atual.id } });
   await tocarProjeto(p.id);
   res.status(204).end();
+});
+
+// ---------- Snapshots ----------
+
+// Resumo de um snapshot para as listas
+const resumoSnapshot = (s: { id: string; versao: number; criadoEm: Date; dados: unknown; criadoPor: { nome: string } }) => ({
+  id: s.id,
+  versao: s.versao,
+  criadoEm: s.criadoEm.toISOString(),
+  criadoPor: s.criadoPor.nome,
+  elementos: Array.isArray((s.dados as { elementos?: unknown[] })?.elementos) ? (s.dados as { elementos: unknown[] }).elementos.length : 0,
+});
+
+// GET /api/projetos/:id/snapshots: versões do projeto (mais recente primeiro)
+router.get("/projetos/:id/snapshots", requireAuth, async (req, res) => {
+  const p = await projetoComAcesso(String(req.params.id), res);
+  if (!p) return;
+
+  const snapshots = await prisma.snapshot.findMany({
+    where: { projetoId: p.id },
+    include: { criadoPor: { select: { nome: true } } },
+    orderBy: { versao: "desc" },
+  });
+  res.json(snapshots.map(resumoSnapshot));
+});
+
+// POST /api/projetos/:id/snapshots: só o gestor do projeto, e só sem colisões
+router.post("/projetos/:id/snapshots", requireAuth, async (req, res) => {
+  const utilizador = res.locals.utilizador;
+  const p = await projetoComAcesso(String(req.params.id), res);
+  if (!p) return;
+
+  if (utilizador.papel !== "GestorDeProjeto" || p.gestorId !== utilizador.id) {
+    res.status(403).json({ error: "Só o gestor do projeto pode criar snapshots" });
+    return;
+  }
+
+  const [areas, elementos] = await Promise.all([
+    prisma.area.findMany({ where: { projetoId: p.id }, orderBy: { criadoEm: "asc" } }),
+    prisma.elemento.findMany({ where: { projetoId: p.id }, orderBy: { criadoEm: "asc" } }),
+  ]);
+
+  // RF-SV-26: o servidor confirma sempre, mesmo que o frontend já tenha verificado
+  const colisoes = detetarColisoes(elementos);
+  if (colisoes.length > 0) {
+    res.status(409).json({ error: "Existem colisões ativas no projeto", colisoes: colisoes.length });
+    return;
+  }
+
+  const ultima = await prisma.snapshot.findFirst({ where: { projetoId: p.id }, orderBy: { versao: "desc" } });
+
+  const snapshot = await prisma.snapshot.create({
+    data: {
+      projetoId: p.id,
+      criadoPorId: utilizador.id,
+      versao: (ultima?.versao ?? 0) + 1,
+      dados: JSON.parse(JSON.stringify({ largura: p.largura, comprimento: p.comprimento, areas, elementos })),
+    },
+    include: { criadoPor: { select: { nome: true } } },
+  });
+
+  // Diagrama de estados: com um snapshot, o projeto passa a "Em validação" pelo cliente
+  await prisma.projeto.update({
+    where: { id: p.id },
+    data: { atualizadoEm: new Date(), ...(p.estado === "EmPlaneamento" ? { estado: "EmValidacao" } : {}) },
+  });
+
+  res.status(201).json(resumoSnapshot(snapshot));
 });
 
 export default router;

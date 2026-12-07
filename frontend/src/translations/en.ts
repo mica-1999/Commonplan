@@ -300,6 +300,17 @@ const translations: typeof pt = {
         guardada: "Area saved",
         eliminada: "Area deleted",
     },
+    colisoes: { titulo: "Collision detected", sobreposto: "Overlaps" },
+    snapshots: {
+        titulo: "Snapshots",
+        subtitulo: "Read-only versions shared with the client",
+        vazio: "No snapshots created yet",
+        atual: "Current",
+        criado: "Snapshot v{v} created",
+        bloqueadoTitulo: "Can't create the snapshot",
+        bloqueadoTexto: "There are active collisions in the project. Resolve them before creating a snapshot.",
+        verColisoes: "View collisions",
+    },
 };
 
 export default translations;

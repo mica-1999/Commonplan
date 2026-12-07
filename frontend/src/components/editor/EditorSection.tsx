@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { detetarColisoes } from '../../utils/colisoes';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -14,6 +15,8 @@ import PropriedadesPainel from './PropriedadesPainel';
 import EquipaModal from './EquipaModal';
 import EditorCanvas from './EditorCanvas';
 import AreaModal from './AreaModal';
+import { criarSnapshot } from '../../api/snapshots';
+import SnapshotsModal from './SnapshotsModal';
 
 export default function EditorSection() {
     const { id } = useParams();
@@ -29,6 +32,7 @@ export default function EditorSection() {
     const [dimensoes, setDimensoes] = useState({ largura: 20, comprimento: 15 });
     const [modoArea, setModoArea] = useState(false);
     const [areaModal, setAreaModal] = useState<{ area?: Area; retangulo?: { x: number; y: number; largura: number; comprimento: number } } | null>(null);
+    const [snapshotsAberto, setSnapshotsAberto] = useState(false);
 
     // Estado do editor
     const [selecionadoId, setSelecionadoId] = useState<string | null>(null);
@@ -57,8 +61,19 @@ export default function EditorSection() {
 
     const selecionado = elementos.find((e) => e.id === selecionadoId) ?? null;
     const podeGerirEquipa = utilizador?.papel === 'GestorDeProjeto' || utilizador?.papel === 'Administrador';
+    const podeCriarSnapshot = utilizador?.papel === 'GestorDeProjeto'; 
     const podeEditarAreas = camadaEditavel === 'Arquitetura';
-    const colisoes = 0; // deteção de colisões (depois da grelha)
+
+    // Colisões calculadas em tempo real
+    const paresColisao = useMemo(() => detetarColisoes(elementos), [elementos]);
+    const colisoes = paresColisao.length;
+    const idsColisao = useMemo(() => new Set(paresColisao.flat().map((e) => e.id)), [paresColisao]);
+
+    // Com quem é que o elemento selecionado colide
+    const colisoesSelecionado = selecionado
+        ? paresColisao.filter(([a, b]) => a.id === selecionado.id || b.id === selecionado.id)
+            .map(([a, b]) => (a.id === selecionado.id ? b : a))
+        : [];
 
     // Substitui um elemento alterado na lista
     const substituir = (alterado: Elemento) =>
@@ -159,6 +174,18 @@ export default function EditorSection() {
         setAreaModal(null);
     }
 
+    // Criar snapshot (UC-24): o servidor recusa se houver colisões (RF-SV-26)
+    async function novoSnapshot() {
+        if (!projeto) return;
+        try {
+            const s = await criarSnapshot(projeto.id);
+            showToast('success', t('snapshots.criado').replace('{v}', String(s.versao)), theme);
+            setProjeto(await getProjeto(projeto.id)); // o estado pode ter passado a "Em validação"
+        } catch (e) {
+            showToast('error', e instanceof Error ? e.message : t('propriedades.erro'), theme);
+        }
+    }
+
     if (!projeto) {
         return (
             <div className="flex items-center justify-center h-[calc(100vh-88px)]">
@@ -172,6 +199,10 @@ export default function EditorSection() {
             <EditorBarra
                 projeto={projeto} vista={vista} setVista={setVista} colisoes={colisoes}
                 podeGerirEquipa={podeGerirEquipa} onEquipa={() => setEquipaAberta(true)}
+                onVerColisoes={() => paresColisao[0] && setSelecionadoId(paresColisao[0][0].id)}
+                podeCriarSnapshot={podeCriarSnapshot}
+                onCriarSnapshot={novoSnapshot}
+                onSnapshots={() => setSnapshotsAberto(true)}
             />
 
             <div className="flex-1 grid grid-cols-[260px_1fr_290px] min-h-0">
@@ -199,6 +230,7 @@ export default function EditorSection() {
                     onAreaDesenhada={(r) => { setModoArea(false); setAreaModal({ retangulo: r }); }}
                     onCancelarArea={() => setModoArea(false)}
                     onEditarArea={(a) => setAreaModal({ area: a })}
+                    idsColisao={idsColisao}
                 />
 
                 <PropriedadesPainel
@@ -208,6 +240,7 @@ export default function EditorSection() {
                     onGuardar={guardarElemento}
                     onDuplicar={duplicarElemento}
                     onEliminar={eliminarSelecionado}
+                    colisoes={colisoesSelecionado}
                 />
             </div>
             <AreaModal
@@ -219,6 +252,7 @@ export default function EditorSection() {
                 onConfirmar={confirmarArea}
                 onEliminar={eliminarAreaAtual}
             />
+            <SnapshotsModal aberto={snapshotsAberto} fechar={() => setSnapshotsAberto(false)} projetoId={projeto.id} />
             <EquipaModal aberto={equipaAberta} fechar={() => setEquipaAberta(false)} projetoId={projeto.id} />
         </div>
     );

@@ -19,6 +19,7 @@ type Props = {
     onAreaDesenhada: (r: { x: number; y: number; largura: number; comprimento: number }) => void;
     onCancelarArea: () => void;
     onEditarArea: (area: Area) => void;
+    idsColisao: Set<string>;
 };
 
 const MARGEM = 48;        // espaço à volta da planta (px)
@@ -33,7 +34,7 @@ const ajustar = (v: number, max: number) => Math.min(Math.max(0, Math.round(v * 
 
 type Arrasto = { id: string; inicioX: number; inicioY: number; x0: number; y0: number; x: number; y: number };
 
-export default function EditorCanvas({ largura, comprimento, areas, elementos, camadasVisiveis, camadaEditavel, selecionadoId, setSelecionadoId, onMover, onSoltar, modoArea, podeEditarAreas, onAreaDesenhada, onCancelarArea, onEditarArea }: Props) {
+export default function EditorCanvas({ largura, comprimento, areas, elementos, camadasVisiveis, camadaEditavel, selecionadoId, setSelecionadoId, onMover, onSoltar, modoArea, podeEditarAreas, onAreaDesenhada, onCancelarArea, onEditarArea, idsColisao }: Props) {
     const { t } = useTheme();
     const caixaRef = useRef<HTMLDivElement>(null);
     const svgRef = useRef<SVGSVGElement>(null);
@@ -199,7 +200,13 @@ export default function EditorCanvas({ largura, comprimento, areas, elementos, c
             </div>
             )}
             {/* Área com scroll quando o zoom é grande */}
-            <div className="absolute inset-0 overflow-auto">
+            <div
+                className="absolute inset-0 overflow-auto"
+                onPointerDown={(ev) => {
+                    // Clicar na grelha (fora da planta) também tira a seleção
+                    if (!modoArea && !svgRef.current?.contains(ev.target as Node)) setSelecionadoId(null);
+                }}
+            >
                 <div className="min-w-full min-h-full flex items-center justify-center" style={{ padding: MARGEM, paddingBottom: MARGEM + 60 }}>
                     <svg
                         ref={svgRef}
@@ -213,14 +220,14 @@ export default function EditorCanvas({ largura, comprimento, areas, elementos, c
                         onPointerCancel={() => { setArrasto(null); setDesenho(null); }}
                     >
                         {/* Chão + paredes exteriores */}
-                        <rect x={0} y={0} width={largura} height={comprimento} className="fill-white stroke-slate-700 dark:fill-gray-800 dark:stroke-gray-400" strokeWidth={0.15} />
+                        <rect x={0} y={0} width={largura} height={comprimento} className="fill-white stroke-brand dark:fill-gray-800 dark:stroke-brand" strokeWidth={0.15} />
 
                         {/* Áreas : clicar no nome para renomear/eliminar */}
                         {areas.map((a) => {
                             const clicavel = podeEditarAreas && !modoArea;
                             return (
                                 <g key={a.id}>
-                                    <rect x={a.x} y={a.y} width={a.largura} height={a.comprimento} fill="none" className="stroke-slate-700 dark:stroke-gray-400 pointer-events-none" strokeWidth={0.1} />
+                                    <rect x={a.x} y={a.y} width={a.largura} height={a.comprimento} fill="none" className="stroke-brand dark:stroke-brand pointer-events-none" strokeWidth={px(1.5)} strokeDasharray={`${px(5)} ${px(4)}`} />
                                     <text
                                         x={a.x + px(10)} y={a.y + px(20)} fontSize={px(11)} fontWeight={500}
                                         className={`fill-brand dark:fill-brand-dark ${clicavel ? 'cursor-pointer hover:underline' : 'pointer-events-none'}`}
@@ -240,6 +247,8 @@ export default function EditorCanvas({ largura, comprimento, areas, elementos, c
                             const cx = e.x + e.largura / 2;
                             const cy = e.y + e.profundidade / 2;
                             const mostrarTexto = e.largura * escala > 50 && e.profundidade * escala > 18;
+                            const emColisao = idsColisao.has(e.id);
+                            const contorno = emColisao ? { stroke: '#EF4444', strokeWidth: px(2.5) } : {};
 
                             return (
                                 <g
@@ -250,9 +259,9 @@ export default function EditorCanvas({ largura, comprimento, areas, elementos, c
                                     onPointerDown={(ev) => comecarArrasto(ev, e)}
                                 >
                                     {circulares.includes(e.tipo) ? (
-                                        <circle cx={cx} cy={cy} r={Math.min(e.largura, e.profundidade) / 2} fill={cor} />
+                                        <circle cx={cx} cy={cy} r={Math.min(e.largura, e.profundidade) / 2} fill={cor} {...contorno} />
                                     ) : (
-                                        <rect x={e.x} y={e.y} width={e.largura} height={e.profundidade} rx={px(2)} fill={cor} />
+                                        <rect x={e.x} y={e.y} width={e.largura} height={e.profundidade} rx={px(2)} fill={cor} {...contorno} />
                                     )}
                                     {mostrarTexto && (
                                         <text x={cx} y={cy} fontSize={px(10)} fill="white" textAnchor="middle" dominantBaseline="central" className="pointer-events-none">
