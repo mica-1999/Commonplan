@@ -8,9 +8,10 @@ type Props = {
     camadasVisiveis: Record<Especialidade, boolean>;
     toggleCamada: (camada: Especialidade) => void;
     camadaEditavel: Especialidade | null;
+    onNovaArea: () => void;
 };
 
-export default function CamadasPainel({ elementos, camadasVisiveis, toggleCamada, camadaEditavel }: Props) {
+export default function CamadasPainel({ elementos, camadasVisiveis, toggleCamada, camadaEditavel, onNovaArea }: Props) {
     const { t } = useTheme();
     const [pesquisa, setPesquisa] = useState('');
 
@@ -66,7 +67,7 @@ export default function CamadasPainel({ elementos, camadasVisiveis, toggleCamada
                 <div className="flex items-center justify-between mb-3">
                     <h2 className="text-xs font-semibold tracking-wider uppercase text-slate-400">{t('editor.elementosTitulo')}</h2>
                     {camadaEditavel === 'Arquitetura' && (
-                        <button className="flex items-center gap-1 text-[13px] font-medium text-brand hover:text-brand-hover dark:text-brand-dark cursor-pointer">
+                        <button onClick={onNovaArea} className="flex items-center gap-1 text-[13px] font-medium text-brand hover:text-brand-hover dark:text-brand-dark cursor-pointer">
                             <i className="ri-add-line"></i>{t('editor.area')}
                         </button>
                     )}

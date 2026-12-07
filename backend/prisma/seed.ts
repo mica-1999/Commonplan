@@ -2,7 +2,7 @@ import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client.js";
-import type { Papel, Especialidade, EstadoProjeto } from "../src/generated/prisma/client.js";
+import type { Papel, Especialidade, EstadoProjeto, TipoElemento } from "../src/generated/prisma/client.js";
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });
@@ -149,6 +149,48 @@ async function main() {
     });
 
     console.log("6 notas de demonstração prontas");
+  }
+
+    // ---------- Planta do p1 (áreas e elementos) ----------
+  if ((await prisma.area.count({ where: { projetoId: "p1" } })) === 0) {
+    const areas = {
+      openSpace: await prisma.area.create({ data: { projetoId: "p1", nome: "Open space", x: 0, y: 0, largura: 11.4, comprimento: 8.1 } }),
+      sala: await prisma.area.create({ data: { projetoId: "p1", nome: "Sala de reuniões", x: 11.4, y: 0, largura: 8.6, comprimento: 8.1 } }),
+      copa: await prisma.area.create({ data: { projetoId: "p1", nome: "Copa e receção", x: 0, y: 8.1, largura: 20, comprimento: 6.9 } }),
+    };
+
+    // [nome, tipo, camada, x, y, largura, profundidade, altura, área]
+    const elementos: [string, TipoElemento, Especialidade, number, number, number, number, number, keyof typeof areas][] = [
+      ["Mesa 1", "Mesa", "Arquitetura", 1.2, 1.7, 3.2, 1.1, 0.75, "openSpace"],
+      ["Mesa 2", "Mesa", "Arquitetura", 5.8, 1.7, 3.2, 1.1, 0.75, "openSpace"],
+      ["Mesa 3", "Mesa", "Arquitetura", 1.2, 3.6, 3.2, 1.1, 0.75, "openSpace"],
+      ["Mesa 4", "Mesa", "Arquitetura", 5.8, 3.6, 3.2, 1.1, 0.75, "openSpace"],
+      ["Mesa 5", "Mesa", "Arquitetura", 1.2, 5.5, 3.2, 1.1, 0.75, "openSpace"],
+      ["Mesa 6", "Mesa", "Arquitetura", 5.8, 5.5, 3.2, 1.1, 0.75, "openSpace"],
+      ["Mesa de reunião", "MesaReuniao", "Arquitetura", 13.4, 2.5, 4.6, 2.2, 0.75, "sala"],
+      ["Cadeira 1", "Cadeira", "Arquitetura", 13.8, 5.1, 0.7, 0.7, 0.9, "sala"],
+      ["Cadeira 2", "Cadeira", "Arquitetura", 15.3, 5.1, 0.7, 0.7, 0.9, "sala"],
+      ["Cadeira 3", "Cadeira", "Arquitetura", 16.8, 5.1, 0.7, 0.7, 0.9, "sala"],
+      ["Balcão", "Balcao", "Arquitetura", 1.2, 9.6, 4.9, 1.4, 1.1, "copa"],
+      ["Armário", "Armario", "Arquitetura", 15.3, 9.8, 1.6, 3.5, 2.0, "copa"],
+      ["Tomada (open space 1)", "Tomada", "Eletricidade", 0.9, 0.9, 0.5, 0.5, 0.3, "openSpace"],
+      ["Tomada (open space 2)", "Tomada", "Eletricidade", 10.3, 0.9, 0.5, 0.5, 0.3, "openSpace"],
+      ["Tomada (sala 1)", "Tomada", "Eletricidade", 11.9, 0.9, 0.5, 0.5, 0.3, "sala"],
+      ["Tomada (sala 2)", "Tomada", "Eletricidade", 18.9, 6.9, 0.5, 0.5, 0.3, "sala"],
+      ["Tomada (copa)", "Tomada", "Eletricidade", 6.9, 9.0, 0.5, 0.5, 0.3, "copa"],
+      ["Lavatório", "Lavatorio", "Canalizacao", 8.0, 11.4, 2.4, 1.4, 0.85, "copa"],
+      ["Conduta (open space)", "Conduta", "AVAC", 6.9, 7.0, 3.0, 0.4, 2.7, "openSpace"],
+      ["Conduta (sala)", "Conduta", "AVAC", 15.3, 7.0, 3.0, 0.4, 2.7, "sala"],
+      ["Router", "Router", "Telecomunicacoes", 18.9, 2.0, 0.5, 0.5, 0.3, "sala"],
+    ];
+
+    await prisma.elemento.createMany({
+      data: elementos.map(([nome, tipo, camada, x, y, largura, profundidade, altura, area]) => ({
+        projetoId: "p1", nome, tipo, camada, x, y, largura, profundidade, altura, areaId: areas[area].id,
+      })),
+    });
+
+    console.log(`Planta do p1 pronta (3 áreas, ${elementos.length} elementos)`);
   }
 }
 

@@ -5,7 +5,9 @@ import { modeStyles, languageOptions } from "../../data/layoutData";
 import { useTheme } from "../../context/ThemeContext";
 import type { HandleResetProps } from "../../types/theme";
 
-export default function SettingsButton() {
+type Props = { variante?: 'flutuante' | 'navbar' };
+
+export default function SettingsButton({ variante = 'flutuante' }: Props) {
     const [showConfig, setShowConfig] = useState(false)
     const {
         theme, setTheme,
@@ -46,19 +48,32 @@ export default function SettingsButton() {
 
     return (
         <>
-            <div
-                className="
-                    fixed right-0 top-50 z-25
-                    flex items-center justify-center w-12 h-10
-                    pr-2
-                    bg-brand text-white rounded-l-lg shadow-lg
-                    hover:w-14 hover:bg-brand-light hover:shadow-xl cursor-pointer
-                    transition-all duration-300 ease-in-out
-                    dark:bg-brand-dark dark:hover:bg-brand-dark-hover"
-                onClick={() => setShowConfig(!showConfig)}
-            >
-                <i className="ri-settings-3-line text-xl"></i>
-            </div>
+            {variante === 'navbar' ? (
+                // Ícone na navbar, ao lado do sino
+                <button
+                    onClick={() => setShowConfig(!showConfig)}
+                    className="p-1 text-slate-800 hover:text-brand cursor-pointer transition-colors dark:text-gray-200 dark:hover:text-brand-dark"
+                    aria-label={t('themeSettings.title')}
+                    title={t('themeSettings.title')}
+                >
+                    <i className="ri-settings-3-line text-2xl"></i>
+                </button>
+            ) : (
+                // Separador flutuante (login)
+                <div
+                    className="
+                        fixed right-0 top-50 z-25
+                        flex items-center justify-center w-12 h-10
+                        pr-2
+                        bg-brand text-white rounded-l-lg shadow-lg
+                        hover:w-14 hover:bg-brand-light hover:shadow-xl cursor-pointer
+                        transition-all duration-300 ease-in-out
+                        dark:bg-brand-dark dark:hover:bg-brand-dark-hover"
+                    onClick={() => setShowConfig(!showConfig)}
+                >
+                    <i className="ri-settings-3-line text-xl"></i>
+                </div>
+            )}
 
             {showConfig && (
                 <div className="fixed z-50 right-0 top-0 w-[400px] max-w-full h-full

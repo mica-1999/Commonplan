@@ -19,7 +19,7 @@ export interface Elemento {
     profundidade: number;
     altura: number;
     rotacao: number;
-    areaId: string;
+    areaId: string | null;
 }
 
 export interface Area {
@@ -29,4 +29,12 @@ export interface Area {
     y: number;
     largura: number;
     comprimento: number;
+}
+
+export interface Planta {
+    largura: number;
+    comprimento: number;
+    camadaEditavel: Especialidade | null;
+    areas: Area[];
+    elementos: Elemento[];
 }

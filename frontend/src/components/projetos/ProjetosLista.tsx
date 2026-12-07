@@ -3,6 +3,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { estadoStyles } from '../../data/layoutData';
 import type { EstadoProjeto, OrdemProjetos, Projeto } from '../../types/projetos';
 import { tempoRelativo } from '../../utils/tempo';
+import { showToast } from '../reusable/Toasters';
 
 type Props = {
     projetos: Projeto[];
@@ -12,7 +13,7 @@ type Props = {
 };
 
 export default function ProjetosLista({ projetos, pesquisa, estado, ordem }: Props) {
-    const { t, language  } = useTheme();
+    const { t, language, theme } = useTheme();
     const navigate = useNavigate();
 
     // Aplica os filtros recebidos da secção
@@ -39,7 +40,11 @@ export default function ProjetosLista({ projetos, pesquisa, estado, ordem }: Pro
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             {visiveis.map((p) => (
                 <article
-                    onClick={() => navigate(`/projetos/${p.id}`)}
+                    onClick={() => {
+                        if (p.estado === 'AguardaAprovacao') return showToast('info', t('projetos.aguardaAprovacao'), theme);
+                        if (p.estado === 'Recusado') return showToast('error', `${t('projetos.foiRecusado')}${p.motivoRecusa ? `: ${p.motivoRecusa}` : ''}`, theme);
+                        navigate(`/projetos/${p.id}`);
+                    }}
                     key={p.id}
                     className="rounded-lg border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden dark:bg-gray-800 dark:border-gray-700"
                 >

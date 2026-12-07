@@ -1,6 +1,6 @@
 import type { Language, ThemeMode } from "../types/theme";
 import type { EstadoProjeto } from "../types/projetos";
-import type { Area, Elemento, Especialidade, TipoElemento } from "../types/editor";
+import type { Especialidade, TipoElemento } from "../types/editor";
 import type { EstadoNota } from "../types/notas";
 import type { EstadoNotaCliente, Snapshot } from "../types/cliente";
 import type { Papel } from "../types/auth";
@@ -46,41 +46,16 @@ export const tiposElemento: { tipo: TipoElemento; camada: Especialidade; icon: s
     { tipo: "Armario", camada: "Arquitetura", icon: "ri-archive-drawer-line", largura: 1.0, profundidade: 0.5, altura: 2.0 },
     { tipo: "Tomada", camada: "Eletricidade", icon: "ri-flashlight-line", largura: 0.5, profundidade: 0.5, altura: 0.3 },
     { tipo: "Lavatorio", camada: "Canalizacao", icon: "ri-drop-line", largura: 0.6, profundidade: 0.5, altura: 0.85 },
-    { tipo: "Extintor", camada: "Eletricidade", icon: "ri-fire-line", largura: 0.3, profundidade: 0.3, altura: 0.6 }
+    { tipo: "Extintor", camada: "Eletricidade", icon: "ri-fire-line", largura: 0.3, profundidade: 0.3, altura: 0.6 },
+    { tipo: "Conduta", camada: "AVAC", icon: "ri-windy-line", largura: 3.0, profundidade: 0.4, altura: 2.7 },
+    { tipo: "Router", camada: "Telecomunicacoes", icon: "ri-router-line", largura: 0.5, profundidade: 0.5, altura: 0.3 }
 ]
 
-export const plantaMock = { largura: 20, comprimento: 15 }
-
-export const areasMock: Area[] = [
-    { id: "a1", nome: "Open space", x: 0, y: 0, largura: 11.4, comprimento: 8.1 },
-    { id: "a2", nome: "Sala de reuniões", x: 11.4, y: 0, largura: 8.6, comprimento: 8.1 },
-    { id: "a3", nome: "Copa e receção", x: 0, y: 8.1, largura: 20, comprimento: 6.9 }
-]
-
-const base = { altura: 0.75, rotacao: 0 }
-export const elementosMock: Elemento[] = [
-    { ...base, id: "e1", nome: "Mesa 1", tipo: "Mesa", camada: "Arquitetura", x: 1.2, y: 1.7, largura: 3.2, profundidade: 1.1, areaId: "a1" },
-    { ...base, id: "e2", nome: "Mesa 2", tipo: "Mesa", camada: "Arquitetura", x: 5.8, y: 1.7, largura: 3.2, profundidade: 1.1, areaId: "a1" },
-    { ...base, id: "e3", nome: "Mesa 3", tipo: "Mesa", camada: "Arquitetura", x: 1.2, y: 3.6, largura: 3.2, profundidade: 1.1, areaId: "a1" },
-    { ...base, id: "e4", nome: "Mesa 4", tipo: "Mesa", camada: "Arquitetura", x: 5.8, y: 3.6, largura: 3.2, profundidade: 1.1, areaId: "a1" },
-    { ...base, id: "e5", nome: "Mesa 5", tipo: "Mesa", camada: "Arquitetura", x: 1.2, y: 5.5, largura: 3.2, profundidade: 1.1, areaId: "a1" },
-    { ...base, id: "e6", nome: "Mesa 6", tipo: "Mesa", camada: "Arquitetura", x: 5.8, y: 5.5, largura: 3.2, profundidade: 1.1, areaId: "a1" },
-    { ...base, id: "e7", nome: "Mesa de reunião", tipo: "MesaReuniao", camada: "Arquitetura", x: 13.4, y: 2.5, largura: 4.6, profundidade: 2.2, areaId: "a2" },
-    { ...base, id: "e8", nome: "Cadeira 1", tipo: "Cadeira", camada: "Arquitetura", x: 13.8, y: 5.1, largura: 0.7, profundidade: 0.7, altura: 0.9, areaId: "a2" },
-    { ...base, id: "e9", nome: "Cadeira 2", tipo: "Cadeira", camada: "Arquitetura", x: 15.3, y: 5.1, largura: 0.7, profundidade: 0.7, altura: 0.9, areaId: "a2" },
-    { ...base, id: "e10", nome: "Cadeira 3", tipo: "Cadeira", camada: "Arquitetura", x: 16.8, y: 5.1, largura: 0.7, profundidade: 0.7, altura: 0.9, areaId: "a2" },
-    { ...base, id: "e11", nome: "Balcão", tipo: "Balcao", camada: "Arquitetura", x: 1.2, y: 9.6, largura: 4.9, profundidade: 1.4, altura: 1.1, areaId: "a3" },
-    { ...base, id: "e12", nome: "Armário", tipo: "Armario", camada: "Arquitetura", x: 15.3, y: 9.8, largura: 1.6, profundidade: 3.5, altura: 2.0, areaId: "a3" },
-    { ...base, id: "e13", nome: "Tomada (open space 1)", tipo: "Tomada", camada: "Eletricidade", x: 0.9, y: 0.9, largura: 0.5, profundidade: 0.5, altura: 0.3, areaId: "a1" },
-    { ...base, id: "e14", nome: "Tomada (open space 2)", tipo: "Tomada", camada: "Eletricidade", x: 10.3, y: 0.9, largura: 0.5, profundidade: 0.5, altura: 0.3, areaId: "a1" },
-    { ...base, id: "e15", nome: "Tomada (sala 1)", tipo: "Tomada", camada: "Eletricidade", x: 11.9, y: 0.9, largura: 0.5, profundidade: 0.5, altura: 0.3, areaId: "a2" },
-    { ...base, id: "e16", nome: "Tomada (sala 2)", tipo: "Tomada", camada: "Eletricidade", x: 18.9, y: 6.9, largura: 0.5, profundidade: 0.5, altura: 0.3, areaId: "a2" },
-    { ...base, id: "e17", nome: "Tomada (copa)", tipo: "Tomada", camada: "Eletricidade", x: 6.9, y: 9.0, largura: 0.5, profundidade: 0.5, altura: 0.3, areaId: "a3" },
-    { ...base, id: "e18", nome: "Lavatório", tipo: "Lavatorio", camada: "Canalizacao", x: 8.0, y: 11.4, largura: 2.4, profundidade: 1.4, altura: 0.85, areaId: "a3" },
-    { ...base, id: "e19", nome: "Conduta (open space)", tipo: "Conduta", camada: "AVAC", x: 6.9, y: 7.0, largura: 3.0, profundidade: 0.4, altura: 2.7, areaId: "a1" },
-    { ...base, id: "e20", nome: "Conduta (sala)", tipo: "Conduta", camada: "AVAC", x: 15.3, y: 7.0, largura: 3.0, profundidade: 0.4, altura: 2.7, areaId: "a2" },
-    { ...base, id: "e21", nome: "Router", tipo: "Router", camada: "Telecomunicacoes", x: 18.9, y: 2.0, largura: 0.5, profundidade: 0.5, altura: 0.3, areaId: "a2" }
-]
+export const iconeTipo: Record<TipoElemento, string> = {
+    Mesa: "ri-table-line", MesaReuniao: "ri-table-line", Cadeira: "ri-armchair-line", Armario: "ri-archive-drawer-line",
+    Balcao: "ri-store-line", Tomada: "ri-flashlight-line", Extintor: "ri-fire-line", Lavatorio: "ri-drop-line",
+    Conduta: "ri-windy-line", Router: "ri-router-line"
+}
 
 // ---------- Notas ----------
 export const estadoNotaStyles: Record<EstadoNota, { badge: string; dot: string }> = {
@@ -117,3 +92,11 @@ export const snapshotsMock: Snapshot[] = [
     { id: "s2-1", projetoId: "p2", versao: 1, data: "20/11/2026, 14:20", partilhadaPor: "Gestor Demo", notas: 0 },
     { id: "s5-1", projetoId: "p5", versao: 1, data: "01/12/2026, 09:15", partilhadaPor: "Gestor Demo", notas: 1 }
 ]
+
+export const corCamadaHex: Record<Especialidade, string> = {
+    Arquitetura: "#64748B",
+    Eletricidade: "#F59E0B",
+    Canalizacao: "#0EA5E9",
+    AVAC: "#10B981",
+    Telecomunicacoes: "#8B5CF6"
+}

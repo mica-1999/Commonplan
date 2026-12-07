@@ -103,6 +103,8 @@ model Projeto {
   gestor       Utilizador?   @relation("GestorProjeto", fields: [gestorId], references: [id])
   membros      ProjetoMembro[]
   notas        Nota[]
+  areas        Area[]
+  elementos    Elemento[]
 }
 
 // Equipa do projeto: projetistas e técnicos que trabalham nele (gerida pelo gestor)
@@ -118,8 +120,58 @@ model ProjetoMembro {
 
 
 // =====================================================================
-//  CAMADAS E ELEMENTOS (fazer depois)
+//  CAMADAS E ELEMENTOS
 // =====================================================================
+
+// Tipos de elementos da biblioteca interna
+enum TipoElemento {
+  Mesa
+  MesaReuniao
+  Cadeira
+  Armario
+  Balcao
+  Tomada
+  Lavatorio
+  Extintor
+  Conduta
+  Router
+}
+
+// Divisão do espaço com nome (RF-PR-07.1). Medidas em metros.
+model Area {
+  id          String     @id @default(uuid())
+  nome        String
+  x           Float
+  y           Float
+  largura     Float
+  comprimento Float
+  criadoEm    DateTime   @default(now())
+
+  projetoId   String
+  projeto     Projeto    @relation(fields: [projetoId], references: [id], onDelete: Cascade)
+  elementos   Elemento[]
+}
+
+// Elemento colocado na planta, numa camada (= especialidade). Medidas em metros.
+model Elemento {
+  id           String        @id @default(uuid())
+  nome         String
+  tipo         TipoElemento
+  camada       Especialidade
+  x            Float
+  y            Float
+  largura      Float
+  profundidade Float
+  altura       Float
+  rotacao      Float         @default(0) // graus
+  criadoEm     DateTime      @default(now())
+  atualizadoEm DateTime      @updatedAt
+
+  projetoId    String
+  projeto      Projeto       @relation(fields: [projetoId], references: [id], onDelete: Cascade)
+  areaId       String?
+  area         Area?         @relation(fields: [areaId], references: [id], onDelete: SetNull)
+}
 
 
 // =====================================================================

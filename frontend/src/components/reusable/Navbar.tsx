@@ -4,6 +4,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { navbarLinks } from '../../data/layoutData';
+import SettingsButton from '../settings/SettingsButton';
 
 // "Gestor Demo" -> "GD"
 function iniciais(nome?: string) {
@@ -69,6 +70,7 @@ export default function Navbar() {
 
             {/* Notificações + utilizador + sair */}
             <div className="flex items-center gap-4">
+                <SettingsButton variante="navbar" />
                 <button
                     onClick={() => pendentes > 0 && navigate('/projetos')}
                     title={pendentes > 0 ? `${pendentes} ${t('navbar.pendentes')}` : t('navbar.notificacoes')}

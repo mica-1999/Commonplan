@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { useAuth } from './context/AuthContext';
 import { ToastContainer } from 'react-toastify'
 import SettingsButton from './components/settings/SettingsButton'
 import ProtectedRoute from './components/auth/ProtectedRoute'
@@ -8,6 +9,7 @@ import Editor from './pages/Editor';
 import Notas from './pages/Notas';
 
 function App() {
+  const { utilizador } = useAuth();
   return (
     <>
       <ToastContainer />
@@ -26,7 +28,7 @@ function App() {
         <Route path="*" element={<Navigate to="/projetos" replace />} />
         
       </Routes>
-      <SettingsButton />
+      {!utilizador && <SettingsButton />}
     </>
   )
 }

@@ -34,7 +34,7 @@ const incluirCliente = {
 const DIMENSAO_MAX = 500; // metros
 
 // Quem pode abrir um projeto: admin, o seu gestor, o seu cliente ou alguém da equipa
-async function temAcesso(utilizador: { id: string; papel: string }, p: { id: string; gestorId: string | null; clienteId: string }) {
+export async function temAcesso(utilizador: { id: string; papel: string }, p: { id: string; gestorId: string | null; clienteId: string }) {
   if (utilizador.papel === "Administrador") return true;
   if (utilizador.papel === "GestorDeProjeto") return p.gestorId === utilizador.id;
   if (utilizador.papel === "ResponsavelPeloEspaco") return p.clienteId === utilizador.id;
