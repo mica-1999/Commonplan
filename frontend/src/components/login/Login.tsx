@@ -52,7 +52,7 @@ export default function Login() {
             <div id="layoutBox" className="flex w-full h-full bg-slate-50 dark:bg-gray-800 shadow-lg overflow-hidden">
 
                 {/* ---------- Lado esquerdo: formulário ---------- */}
-                <div id="leftSide" className="w-full xl:w-[50%] h-full flex flex-col overflow-y-auto scrollbar-none [&::-webkit-scrollbar]:hidden">
+                <div id="leftSide" className="w-full xl:w-[50%] h-full flex flex-col overflow-y-auto [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden!">
                     {/* Logo */}
                     <div className="w-full flex items-center px-10 py-6">
                         <Link to="/" className="flex items-center">
@@ -145,17 +145,17 @@ export default function Login() {
                                 <div className="h-px bg-slate-200 dark:bg-gray-600 grow"></div>
                             </div>
 
-                            <div id="demoBtns" className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div id="demoBtns" className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                                 {demoAccounts.map((conta) => (
                                     <button
                                         key={conta.email}
                                         type="button"
                                         disabled={isLoading}
                                         onClick={() => entrar(conta.email, DEMO_PASSWORD, false)}
-                                        className="flex flex-col items-center justify-center gap-1 py-3 rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm hover:border-brand hover:text-brand hover:bg-blue-50 hover:shadow-md dark:bg-gray-800 dark:border-gray-600 dark:text-gray-300 dark:hover:border-brand-dark dark:hover:text-brand-dark transition-all duration-300 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                                        className="flex items-center justify-center gap-1.5 h-10 px-2 rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm hover:border-brand hover:text-brand hover:bg-blue-50 hover:shadow-md dark:bg-gray-800 dark:border-gray-600 dark:text-gray-300 dark:hover:border-brand-dark dark:hover:text-brand-dark transition-all duration-300 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                                     >
-                                        <i className={`${conta.icon} text-xl`}></i>
-                                        <span className="text-xs font-medium">{t(conta.labelKey)}</span>
+                                        <i className={`${conta.icon} text-base`}></i>
+                                        <span className="text-xs font-medium truncate">{t(conta.labelKey)}</span>
                                     </button>
                                 ))}
                             </div>
