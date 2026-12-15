@@ -160,28 +160,3 @@ npm install
 | 3 *(opcional)* | `backend` | `npx prisma studio` | Ver/editar a base de dados em http://localhost:5555 |
 
 ---
-
-## ➕ Adicionar uma página nova
-
-1. **Página** → criar `frontend/src/pages/NomeDaPagina.tsx`. A página **só importa** o componente (ou os componentes) que a compõem, não tem lógica nem layout
-2. **Componentes** → todo o desenvolvimento da página é feito em `frontend/src/components/<nome-da-pagina>/` 
-Partes que se usam em várias páginas vão para `components/reusable/`.
-3. **Rota** → registar a página em `frontend/src/App.tsx`:
-   - precisa de login → **dentro** do bloco `<Route element={<ProtectedRoute />}>`
-4. **Traduções** → todos os textos da página vão para `translations/pt.ts` **e** `translations/en.ts` (mesma chave nos dois), e no componente usa-se `t('...')`.
-5. **Tipos e dados fixos** → tipos TypeScript em `src/types/`, listas fixas (opções, ícones…) em `src/data/`.
-6. **Estilos** → Tailwind diretamente nas classes. Usar as cores do projeto (`bg-brand`, `text-brand`…) e **sempre** a versão escura com `dark:` (ex.: `bg-white dark:bg-gray-800`).
-7. **Coisas que já existem e devem ser usadas:**
-   - utilizador com sessão → `const { utilizador } = useAuth()` para meter nomes, papeis etc no frontend da pagina
-   - mensagens de sucesso/erro → `showToast('success', t('...'), savedTheme)`
-8. **Tabela (Prisma)** → se os dados ainda não existem na base de dados:
-   - adicionar o `model` em `backend/prisma/schema.prisma`, na secção da área certa
-   - correr `npx prisma migrate dev --name descricao` (esta cena serve para atualizar a BD)
-   - confirmar no `npx prisma studio` que a tabela aparece
-
-## 🚀 Deploy
-
-1. O **GitHub Actions** compila e publica no Azure sozinho (1–2 minutos). O resultado aparece no separador **Actions** do repositório: ✅ verde = publicado, ❌ vermelho = falhou (o site continua com a versão anterior).
-2. ⚠️ **Tudo o que entra no `main` vai para o site.** Testar sempre localmente (`npm run dev` e `npm run build`) antes de fazer merge.
-
----
