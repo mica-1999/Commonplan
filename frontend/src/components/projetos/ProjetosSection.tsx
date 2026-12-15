@@ -8,6 +8,7 @@ import AprovacoesPainel from './AprovacoesPainel';
 import NovoProjetoModal from './NovoProjetoModal';
 import ProjetosFiltros from './ProjetosFiltros';
 import ProjetosLista from './ProjetosLista';
+import NovoClienteModal from './NovoClienteModal';
 
 // Avisa a navbar (sino) de que o nº de pendentes mudou
 const avisarPendentes = () => window.dispatchEvent(new Event('pendentes-atualizados'));
@@ -29,6 +30,7 @@ export default function ProjetosSection() {
     const [projetos, setProjetos] = useState<Projeto[]>([]);
     const [aCarregar, setACarregar] = useState(true);
     const [modalAberto, setModalAberto] = useState(false);
+    const [clienteAberto, setClienteAberto] = useState(false);
 
     const comColisoes = projetos.filter((p) => p.colisoes > 0).length;
     const pendentes = projetos.filter((p) => p.estado === 'AguardaAprovacao');
@@ -67,15 +69,26 @@ export default function ProjetosSection() {
                     </p>
                 </div>
 
-                {podeCriar && (
-                    <button
-                        onClick={() => setModalAberto(true)}
-                        className="flex items-center gap-2 px-4 py-2 rounded-lg bg-brand hover:bg-brand-hover text-white font-medium transition-colors cursor-pointer dark:bg-brand-dark dark:hover:bg-brand-dark-hover"
-                    >
-                        <i className="ri-add-line"></i>
-                        {t('projetos.novo')}
-                    </button>
-                )}
+                <div className="flex items-center gap-3">
+                  {eAdmin && (
+                      <button
+                          onClick={() => setClienteAberto(true)}
+                          className="flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 font-medium hover:bg-slate-50 transition-colors cursor-pointer dark:bg-gray-800 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
+                      >
+                          <i className="ri-user-add-line"></i>
+                          {t('projetos.novoCliente')}
+                      </button>
+                  )}
+                    {podeCriar && (
+                      <button
+                          onClick={() => setModalAberto(true)}
+                          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-brand hover:bg-brand-hover text-white font-medium transition-colors cursor-pointer dark:bg-brand-dark dark:hover:bg-brand-dark-hover"
+                      >
+                          <i className="ri-add-line"></i>
+                          {t('projetos.novo')}
+                      </button>
+                    )}
+              </div>
             </div>
 
             {/* Pedidos de aprovação: só o administrador */}
@@ -100,6 +113,7 @@ export default function ProjetosSection() {
 
             {/* Modal */}
             <NovoProjetoModal aberto={modalAberto} fechar={() => setModalAberto(false)} onCriar={adicionarProjeto} />
+            <NovoClienteModal aberto={clienteAberto} fechar={() => setClienteAberto(false)} />
         </section>
     );
 }

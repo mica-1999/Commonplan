@@ -19,3 +19,13 @@ export async function getPessoasEquipa(): Promise<Membro[]> {
     if (!res.ok) throw new Error("Erro ao carregar pessoas");
     return res.json();
 }
+
+export async function criarCliente(dados: { nome: string; email: string; empresa: string; password: string }): Promise<Cliente> {
+    const res = await fetch("/api/utilizadores/clientes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(dados),
+    });
+    if (!res.ok) throw new Error(res.status === 409 ? "existe" : "erro");
+    return res.json();
+}

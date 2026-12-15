@@ -142,7 +142,7 @@ router.get("/:id", requireAuth, async (req, res) => {
 // =====================================================================
 
 // POST /api/projetos: criar projeto a partir de uma planta em branco
-// Fica sempre a aguardar aprovação do administrador
+// Fica a aguardar aprovação, exceto se for o administrador a criar
 router.post("/", requireAuth, requirePapel("Administrador", "GestorDeProjeto", "TecnicoDeEspecialidade"), async (req, res) => {
   const utilizador = res.locals.utilizador;
   const { nome, clienteId, largura, comprimento } = req.body ?? {};
@@ -164,15 +164,29 @@ router.post("/", requireAuth, requirePapel("Administrador", "GestorDeProjeto", "
     return;
   }
 
+  // O administrador escolhe logo o gestor, e o projeto fica aprovado
+  const eAdmin = utilizador.papel === "Administrador";
+  let gestorId: string | null = utilizador.papel === "GestorDeProjeto" ? utilizador.id : null;
+  if (eAdmin) {
+    const gestor = await prisma.utilizador.findFirst({
+      where: { id: String(req.body?.gestorId ?? ""), papel: "GestorDeProjeto", ativo: true },
+    });
+    if (!gestor) {
+      res.status(400).json({ error: "Escolha um gestor de projeto" });
+      return;
+    }
+    gestorId = gestor.id;
+  }
+
   const p = await prisma.projeto.create({
     data: {
       nome: nome.trim(),
       largura: l,
       comprimento: c,
-      estado: "AguardaAprovacao",
+      // Criado pelo admin: já aprovado; pelos outros: fica a aguardar aprovação
+      estado: eAdmin ? "EmPlaneamento" : "AguardaAprovacao",
       clienteId,
-      // O gestor que cria fica logo como gestor; senão o admin escolhe na aprovação
-      gestorId: utilizador.papel === "GestorDeProjeto" ? utilizador.id : null,
+      gestorId,
       // O técnico que cria o projeto entra logo na equipa
       ...(utilizador.papel === "TecnicoDeEspecialidade" ? { membros: { create: { utilizadorId: utilizador.id } } } : {}),
     },

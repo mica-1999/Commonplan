@@ -102,6 +102,7 @@ const translations = {
         erroCarregar: "Não foi possível carregar os projetos",
         aguardaAprovacao: "Este projeto ainda aguarda aprovação do administrador",
         foiRecusado: "Este projeto foi recusado",
+        novoCliente: "Novo cliente"
     },
     novoProjeto: {
         titulo: "Novo Projeto",
@@ -125,6 +126,28 @@ const translations = {
             cliente: "Escolha um cliente",
             dimensao: "Valor inválido",
             dimensaoMax: "Máximo 500 m",
+        },
+    },
+        novoCliente: {
+        titulo: "Novo cliente",
+        subtitulo: "Conta para o responsável pelo espaço",
+        nome: "Nome",
+        nomePlaceholder: "Ex.: Ana Sousa",
+        email: "Email",
+        emailPlaceholder: "nome@empresa.pt",
+        empresa: "Empresa (opcional)",
+        empresaPlaceholder: "Ex.: Atlântico Seguros",
+        password: "Palavra-passe inicial",
+        passwordAjuda: "Mínimo 6 caracteres. Partilhe-a com o cliente.",
+        cancelar: "Cancelar",
+        criar: "Criar cliente",
+        sucesso: "Cliente criado",
+        erroExiste: "Já existe uma conta com este email",
+        erro: "Não foi possível criar o cliente",
+        erros: {
+            nome: "Indique o nome",
+            email: "Email inválido",
+            password: "Mínimo 6 caracteres",
         },
     },
     aprovacoes: {

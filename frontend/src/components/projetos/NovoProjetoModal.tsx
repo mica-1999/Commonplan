@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { criarProjeto } from '../../api/projetos';
-import { getClientes, type Cliente } from '../../api/utilizadores';
+import { getClientes, getGestores, type Cliente, type Gestor } from '../../api/utilizadores';
+import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import type { Projeto } from '../../types/projetos';
 import { useClickOutside } from '../reusable/ClickOutside';
@@ -15,7 +16,7 @@ type Props = {
 // Igual ao limite do backend (metros)
 const DIMENSAO_MAX = 500;
 
-const input = "w-full h-[42px] rounded-lg border bg-white px-4 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-brand focus:ring-3 focus:ring-brand/20 dark:bg-gray-900 dark:text-white dark:focus:border-brand-dark dark:focus:ring-brand-dark/20";
+const input = "w-full h-10.5 rounded-lg border bg-white px-4 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-brand focus:ring-3 focus:ring-brand/20 dark:bg-gray-900 dark:text-white dark:focus:border-brand-dark dark:focus:ring-brand-dark/20";
 const label = "block text-sm font-medium text-slate-600 dark:text-gray-300 mb-1.5";
 
 function Erro({ texto }: { texto?: string }) {
@@ -24,20 +25,26 @@ function Erro({ texto }: { texto?: string }) {
 
 export default function NovoProjetoModal({ aberto, fechar, onCriar }: Props) {
     const { t, theme } = useTheme();
+    const { utilizador } = useAuth();
+    const eAdmin = utilizador?.papel === 'Administrador';
     const modalRef = useRef<HTMLDivElement>(null);
 
     const [nome, setNome] = useState('');
     const [clienteId, setClienteId] = useState('');
+    const [gestorId, setGestorId] = useState(''); // só o administrador escolhe
     const [largura, setLargura] = useState('');
     const [comprimento, setComprimento] = useState('');
     const [erros, setErros] = useState<Record<string, string>>({});
     const [clientes, setClientes] = useState<Cliente[]>([]);
+    const [gestores, setGestores] = useState<Gestor[]>([]);
     const [aGuardar, setAGuardar] = useState(false);
 
-    // Carrega os clientes quando o modal abre
+    // Carrega os clientes (e os gestores, para o administrador) quando o modal abre
     useEffect(() => {
-        if (aberto) getClientes().then(setClientes).catch(() => setClientes([]));
-    }, [aberto]);
+        if (!aberto) return;
+        getClientes().then(setClientes).catch(() => setClientes([]));
+        if (eAdmin) getGestores().then(setGestores).catch(() => setGestores([]));
+    }, [aberto, eAdmin]);
 
     // Fecha ao clicar fora e com a tecla Esc
     useClickOutside(modalRef, (open) => { if (!open && aberto) fecharELimpar(); });
@@ -50,6 +57,7 @@ export default function NovoProjetoModal({ aberto, fechar, onCriar }: Props) {
     function fecharELimpar() {
         setNome('');
         setClienteId('');
+        setGestorId('');
         setLargura('');
         setComprimento('');
         setErros({});
@@ -70,6 +78,7 @@ export default function NovoProjetoModal({ aberto, fechar, onCriar }: Props) {
         const novosErros: Record<string, string> = {};
         if (!nome.trim()) novosErros.nome = t('novoProjeto.erros.nome');
         if (!clienteId) novosErros.cliente = t('novoProjeto.erros.cliente');
+        if (eAdmin && !gestorId) novosErros.gestor = t('aprovacoes.escolhaGestor');
         const erroLargura = erroDimensao(largura);
         const erroComprimento = erroDimensao(comprimento);
         if (erroLargura) novosErros.largura = erroLargura;
@@ -83,6 +92,7 @@ export default function NovoProjetoModal({ aberto, fechar, onCriar }: Props) {
             const novo = await criarProjeto({
                 nome: nome.trim(),
                 clienteId,
+                ...(eAdmin ? { gestorId } : {}),
                 largura: Number(largura),
                 comprimento: Number(comprimento),
             });
@@ -155,6 +165,27 @@ export default function NovoProjetoModal({ aberto, fechar, onCriar }: Props) {
                             </div>
                             <Erro texto={erros.cliente} />
                         </div>
+
+                        {/* Gestor: só o administrador escolhe (o projeto fica logo aprovado) */}
+                        {eAdmin && (
+                            <div>
+                                <label className={label}>{t('papeis.GestorDeProjeto')}</label>
+                                <div className="relative">
+                                    <select
+                                        value={gestorId}
+                                        onChange={(e) => setGestorId(e.target.value)}
+                                        className={`${input} ${borda('gestor')} appearance-none pr-10 cursor-pointer ${gestorId ? '' : 'text-slate-400'}`}
+                                    >
+                                        <option value="">{t('aprovacoes.escolherGestor')}</option>
+                                        {gestores.map((g) => (
+                                            <option key={g.id} value={g.id}>{g.nome}</option>
+                                        ))}
+                                    </select>
+                                    <i className="ri-arrow-down-s-line absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"></i>
+                                </div>
+                                <Erro texto={erros.gestor} />
+                            </div>
+                        )}
 
                         {/* Planta */}
                         <div>

@@ -12,7 +12,7 @@ export async function getProjeto(id: string): Promise<Projeto> {
     return res.json();
 }
 
-export async function criarProjeto(dados: { nome: string; clienteId: string; largura: number; comprimento: number }): Promise<Projeto> {
+export async function criarProjeto(dados: { nome: string; clienteId: string; gestorId?: string; largura: number; comprimento: number }): Promise<Projeto> {
     const res = await fetch("/api/projetos", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
