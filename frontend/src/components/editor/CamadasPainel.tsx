@@ -8,6 +8,7 @@ type Props = {
     camadasVisiveis: Record<Especialidade, boolean>;
     toggleCamada: (camada: Especialidade) => void;
     camadaEditavel: Especialidade | null;
+    editaTudo: boolean; // administrador: todas as camadas
     onNovaArea: () => void;
 };
 
@@ -23,7 +24,7 @@ const tileEstilo = {
     bloqueado: 'opacity-50 cursor-not-allowed',
 };
 
-export default function CamadasPainel({ elementos, camadasVisiveis, toggleCamada, camadaEditavel, onNovaArea }: Props) {
+export default function CamadasPainel({ elementos, camadasVisiveis, toggleCamada, camadaEditavel, editaTudo, onNovaArea }: Props) {
     const { t } = useTheme();
     const [pesquisa, setPesquisa] = useState('');
 
@@ -47,7 +48,7 @@ export default function CamadasPainel({ elementos, camadasVisiveis, toggleCamada
                 <ul className="space-y-1">
                     {camadasEditor.map((c) => {
                         const visivel = camadasVisiveis[c.id];
-                        const editavel = c.id === camadaEditavel;
+                        const editavel = editaTudo || c.id === camadaEditavel;
 
                         return (
                             <li
@@ -90,8 +91,8 @@ export default function CamadasPainel({ elementos, camadasVisiveis, toggleCamada
                 <div className="flex items-center justify-between mb-3">
                     <h2 className={titulo}>{t('editor.elementosTitulo')}</h2>
 
-                    {/* Só quem edita a Arquitetura desenha áreas */}
-                    {camadaEditavel === 'Arquitetura' && (
+                    {/* Só quem edita a Arquitetura (ou o administrador) desenha áreas */}
+                    {(editaTudo || camadaEditavel === 'Arquitetura') && (
                         <button
                             onClick={onNovaArea}
                             className="flex items-center gap-1 text-[13px] font-medium text-brand hover:text-brand-hover dark:text-brand-dark cursor-pointer"
@@ -116,7 +117,7 @@ export default function CamadasPainel({ elementos, camadasVisiveis, toggleCamada
                 {/* Biblioteca: só se arrastam os da própria camada */}
                 <div className="grid grid-cols-2 gap-2">
                     {tiposVisiveis.map((tp) => {
-                        const permitido = tp.camada === camadaEditavel;
+                        const permitido = editaTudo || tp.camada === camadaEditavel;
 
                         return (
                             <div
@@ -137,7 +138,7 @@ export default function CamadasPainel({ elementos, camadasVisiveis, toggleCamada
                 </div>
 
                 <p className="mt-3 text-xs text-slate-400">
-                    {t(camadaEditavel ? 'editor.arraste' : 'editor.soVisualizar')}
+                    {t(camadaEditavel || editaTudo ? 'editor.arraste' : 'editor.soVisualizar')}
                 </p>
             </section>
         </aside>

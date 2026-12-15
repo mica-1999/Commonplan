@@ -36,8 +36,13 @@ function camadaEditavel(u: Utilizador, p: Projeto): Especialidade | null {
   return null; // administrador e cliente: só consulta
 }
 
-// Só quem edita a Arquitetura mexe nas áreas
-const editaArquitetura = (res: Response, p: Projeto) => camadaEditavel(res.locals.utilizador, p) === "Arquitetura";
+// Pode mexer nesta camada? O administrador pode mexer em todas (suporte)
+function podeEditar(u: Utilizador, p: Projeto, camada: Especialidade) {
+  return u.papel === "Administrador" || camadaEditavel(u, p) === camada;
+}
+
+// Só quem edita a Arquitetura (ou o administrador) mexe nas áreas
+const editaArquitetura = (res: Response, p: Projeto) => podeEditar(res.locals.utilizador, p, "Arquitetura");
 
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
@@ -100,7 +105,7 @@ async function projetoDe(item: { projetoId: string } | null, res: Response, naoE
 //  PLANTA
 // =====================================================================
 
-// GET /api/projetos/:id/planta: dimensões, áreas, elementos e a camada que o utilizador pode editar
+// GET /api/projetos/:id/planta: dimensões, áreas, elementos e o que o utilizador pode editar
 router.get("/projetos/:id/planta", requireAuth, async (req, res) => {
   const p = await projetoComAcesso(String(req.params.id), res);
   if (!p) return;
@@ -114,6 +119,7 @@ router.get("/projetos/:id/planta", requireAuth, async (req, res) => {
     largura: p.largura,
     comprimento: p.comprimento,
     camadaEditavel: camadaEditavel(res.locals.utilizador, p),
+    editaTudo: res.locals.utilizador.papel === "Administrador",
     areas,
     elementos,
   });
@@ -136,7 +142,7 @@ router.post("/projetos/:id/elementos", requireAuth, async (req, res) => {
   }
 
   // A camada vem do tipo, nunca do pedido
-  if (def.camada !== camadaEditavel(res.locals.utilizador, p)) {
+  if (!podeEditar(res.locals.utilizador, p, def.camada)) {
     res.status(403).json({ error: "Só pode adicionar elementos à sua camada" });
     return;
   }
@@ -174,7 +180,7 @@ router.patch("/elementos/:id", requireAuth, async (req, res) => {
   const p = await projetoDe(atual, res, "Elemento não encontrado");
   if (!atual || !p) return;
 
-  if (atual.camada !== camadaEditavel(res.locals.utilizador, p)) {
+  if (!podeEditar(res.locals.utilizador, p, atual.camada)) {
     res.status(403).json({ error: "Só pode alterar elementos da sua camada" });
     return;
   }
@@ -210,7 +216,7 @@ router.delete("/elementos/:id", requireAuth, async (req, res) => {
   const p = await projetoDe(atual, res, "Elemento não encontrado");
   if (!atual || !p) return;
 
-  if (atual.camada !== camadaEditavel(res.locals.utilizador, p)) {
+  if (!podeEditar(res.locals.utilizador, p, atual.camada)) {
     res.status(403).json({ error: "Só pode eliminar elementos da sua camada" });
     return;
   }
@@ -221,7 +227,7 @@ router.delete("/elementos/:id", requireAuth, async (req, res) => {
 });
 
 // =====================================================================
-//  ÁREAS (só quem edita a Arquitetura)
+//  ÁREAS (só quem edita a Arquitetura, ou o administrador)
 // =====================================================================
 
 // POST /api/projetos/:id/areas: dividir o espaço em áreas
@@ -329,13 +335,15 @@ router.get("/projetos/:id/snapshots", requireAuth, async (req, res) => {
   res.json(snapshots.map(resumoSnapshot));
 });
 
-// POST /api/projetos/:id/snapshots: só o gestor do projeto, e só sem colisões
+// POST /api/projetos/:id/snapshots: o gestor do projeto (ou o admin), e só sem colisões
 router.post("/projetos/:id/snapshots", requireAuth, async (req, res) => {
   const utilizador = res.locals.utilizador;
   const p = await projetoComAcesso(String(req.params.id), res);
   if (!p) return;
 
-  if (utilizador.papel !== "GestorDeProjeto" || p.gestorId !== utilizador.id) {
+  // O gestor do projeto ou o administrador (suporte)
+  const podeCriar = utilizador.papel === "Administrador" || (utilizador.papel === "GestorDeProjeto" && p.gestorId === utilizador.id);
+  if (!podeCriar) {
     res.status(403).json({ error: "Só o gestor do projeto pode criar snapshots" });
     return;
   }

@@ -52,7 +52,7 @@ export default function Login() {
             <div id="layoutBox" className="flex w-full h-full bg-slate-50 dark:bg-gray-800 shadow-lg overflow-hidden">
 
                 {/* ---------- Lado esquerdo: formulário ---------- */}
-                <div id="leftSide" className="w-full xl:w-[50%] h-full flex flex-col overflow-y-auto [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden!">
+                <div id="leftSide" className="w-full xl:w-[50%] h-full flex flex-col overflow-y-auto scrollbar-none! [&::-webkit-scrollbar]:hidden!">
                     {/* Logo */}
                     <div className="w-full flex items-center px-10 py-6">
                         <Link to="/" className="flex items-center">

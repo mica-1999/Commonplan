@@ -35,6 +35,7 @@ export interface Planta {
     largura: number;
     comprimento: number;
     camadaEditavel: Especialidade | null;
+    editaTudo: boolean; // administrador: todas as camadas
     areas: Area[];
     elementos: Elemento[];
 }

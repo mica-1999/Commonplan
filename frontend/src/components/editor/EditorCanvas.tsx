@@ -12,6 +12,7 @@ type Props = {
     elementos: Elemento[];
     camadasVisiveis: Record<Especialidade, boolean>;
     camadaEditavel: Especialidade | null;
+    editaTudo?: boolean; // administrador: mexe em todas as camadas
     selecionadoId: string | null;
     setSelecionadoId: (id: string | null) => void;
     onMover: (id: string, x: number, y: number) => void;
@@ -51,6 +52,7 @@ export default function EditorCanvas({
     elementos,
     camadasVisiveis,
     camadaEditavel,
+    editaTudo = false,
     selecionadoId,
     setSelecionadoId,
     onMover,
@@ -147,7 +149,7 @@ export default function EditorCanvas({
         if (modoArea) return;
         ev.stopPropagation();
         setSelecionadoId(e.id);
-        if (e.camada !== camadaEditavel) return; // só a própria camada se move
+        if (!editaTudo && e.camada !== camadaEditavel) return; // só a própria camada se move
         svgRef.current?.setPointerCapture(ev.pointerId);
         setArrasto({ id: e.id, inicioX: ev.clientX, inicioY: ev.clientY, x0: e.x, y0: e.y, x: e.x, y: e.y });
     }
@@ -354,7 +356,7 @@ export default function EditorCanvas({
                         {/* Elementos */}
                         {visiveis.map((e) => {
                             const cor = corCamadaHex[e.camada];
-                            const daMinhaCamada = e.camada === camadaEditavel;
+                            const daMinhaCamada = editaTudo || e.camada === camadaEditavel;
                             const cx = e.x + e.largura / 2;
                             const cy = e.y + e.profundidade / 2;
                             const mostrarTexto = e.largura * escala > 50 && e.profundidade * escala > 18;

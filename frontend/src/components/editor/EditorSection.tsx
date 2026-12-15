@@ -34,6 +34,7 @@ export default function EditorSection() {
     const [areas, setAreas] = useState<Area[]>([]);
     const [elementos, setElementos] = useState<Elemento[]>([]);
     const [camadaEditavel, setCamadaEditavel] = useState<Especialidade | null>(null);
+    const [editaTudo, setEditaTudo] = useState(false); // administrador: todas as camadas
     const [dimensoes, setDimensoes] = useState({ largura: 20, comprimento: 15 });
 
     // Estado do editor
@@ -56,6 +57,7 @@ export default function EditorSection() {
                 setAreas(planta.areas);
                 setElementos(planta.elementos);
                 setCamadaEditavel(planta.camadaEditavel);
+                setEditaTudo(planta.editaTudo);
                 setDimensoes({ largura: planta.largura, comprimento: planta.comprimento });
             })
             .catch(() => navigate('/projetos'));
@@ -65,8 +67,8 @@ export default function EditorSection() {
     // ---------- Permissões ----------
 
     const podeGerirEquipa = utilizador?.papel === 'GestorDeProjeto' || utilizador?.papel === 'Administrador';
-    const podeCriarSnapshot = utilizador?.papel === 'GestorDeProjeto';
-    const podeEditarAreas = camadaEditavel === 'Arquitetura';
+    const podeCriarSnapshot = utilizador?.papel === 'GestorDeProjeto' || utilizador?.papel === 'Administrador';
+    const podeEditarAreas = editaTudo || camadaEditavel === 'Arquitetura';
 
     // ---------- Colisões (calculadas em tempo real) ----------
 
@@ -254,6 +256,7 @@ export default function EditorSection() {
                     camadasVisiveis={camadasVisiveis}
                     toggleCamada={toggleCamada}
                     camadaEditavel={camadaEditavel}
+                    editaTudo={editaTudo}
                     onNovaArea={comecarNovaArea}
                 />
 
@@ -264,6 +267,7 @@ export default function EditorSection() {
                     elementos={elementos}
                     camadasVisiveis={camadasVisiveis}
                     camadaEditavel={camadaEditavel}
+                    editaTudo={editaTudo}
                     selecionadoId={selecionadoId}
                     setSelecionadoId={setSelecionadoId}
                     onMover={moverElemento}
@@ -279,7 +283,7 @@ export default function EditorSection() {
                 <PropriedadesPainel
                     elemento={selecionado}
                     areas={areas}
-                    podeEditar={!!selecionado && selecionado.camada === camadaEditavel}
+                    podeEditar={!!selecionado && (editaTudo || selecionado.camada === camadaEditavel)}
                     onGuardar={guardarElemento}
                     onDuplicar={duplicarElemento}
                     onEliminar={eliminarSelecionado}
