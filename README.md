@@ -149,7 +149,7 @@ cd ../backend
 npm install 
 ```
 
-É preciso o ficheiro .env, está no discord e meter em backend/. Não fazer commit disso
+Criar o ficheiro `backend/.env` a partir do `backend/.env.example` e indicar no `DATABASE_URL` uma base de dados PostgreSQL. Depois, na pasta `backend`: `npx prisma migrate deploy` e `npx prisma db seed`.
 
 ### 2. Arrancar (testar localmente)
 
